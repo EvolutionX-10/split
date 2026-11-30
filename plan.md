@@ -547,7 +547,8 @@ Validation: **35 proof checks and 245 shipping tests passed**. Both package type
 checks/frozen installs, contract drift check, production build and public browser smoke
 passed. See the [results and remaining gates](docs/authentication-proof-results.md)
 and [sanitized audit](docs/audit/2026-11-30/auth-proof-report.json). Local browser
-downloads were blocked; local checks use installed Chromium and CI installs its own.
+downloads were blocked; checks select an available Chromium or download Playwright's
+browser when absent, recording the actual version without privileged package installation.
 
 Better Auth remains a staging candidate. A0 is open for real Google/mail/domain/native
 flows, operational migration/rollback, recovery and grant-revocation acceptance. No

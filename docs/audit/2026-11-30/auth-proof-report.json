@@ -226,13 +226,13 @@
 		"frozenInstall": "passed with lifecycle scripts disabled",
 		"typecheck": "passed",
 		"registryAudit": "No advisories returned for isolated lock at check time",
-		"ci": "Separate job installs its own browser and runs the same proof"
+		"ci": "Separate job selects an available Chromium or downloads the locked Playwright browser without privileged package installation; actual browser version is reported"
 	},
 	"limitations": [
 		"Synthetic Google bindings and privileged initial sessions; actual Google OAuth not configured or exercised",
 		"In-memory mail sink, not live delivery; reset expiry forced in disposable storage",
 		"Local Chromium virtual authenticator and signed assertion fixtures, not biometrics, Safari or device association",
-		"Local browser download domains returned 403; installed Chromium used instead; CI browser is separately installed",
+		"Local browser download domains returned 403; installed Chromium used instead; CI browser is selected and versioned separately",
 		"Native app/system-browser callbacks, direct passkey-to-scoped-token flow and physical-device performance unverified",
 		"Import rollback and unchanged financial references do not prove full cutover rollback, post-migration receipt replay or pending queue/account-switch behavior",
 		"Verification-link expiry/reuse, method removal, lost-device/deletion and reset effects on native grants remain open",

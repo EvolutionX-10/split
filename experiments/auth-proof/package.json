@@ -6,7 +6,7 @@
 		"proof": "bun run.ts",
 		"proof:browser": "bun run.ts --browser",
 		"typecheck": "tsc --noEmit",
-		"install:browser": "playwright-core install --with-deps chromium"
+		"install:browser": "bun browser.ts"
 	},
 	"dependencies": {
 		"better-auth": "1.7.29",
