@@ -187,7 +187,35 @@ No database migration, dependency, historical timestamp correction, or ledger re
 is included. Existing legacy settled flags retain their current effect, with an explicit
 notice that earlier flag-change timing is not reconstructed.
 
-**Still open:** daily-use features, broader performance measurement, complete scoped
+### Expense search and paginated history — 30 November 2026
+
+- [x] Add description, category, payer, Kolkata date, amount and date/amount sort filters
+      with shareable URL state, browser Back, reset, empty/error recovery and page links.
+- [x] Replace the unbounded group-home expense payload with 50-row history reads.
+      Tuple cursors preserve timestamp microseconds and deterministic ID ties, are
+      bound to account/group/filter state, and never substitute for fresh authorization.
+      Count, rows and payer metadata use one read-only repeatable-read snapshot.
+- [x] Add generated group/date/id and group/amount/id indexes; decorate the bounded
+      page with payer data after selecting it. Financial balances and pending items
+      remain unfiltered. No financial writes or authorization policy change is added.
+- [x] Filter only the current loaded page while offline, showing its explicit limit.
+      Reconnect and reapply for complete server results. No private page cache/search
+      snapshot is added; cross-group/activity and complete offline search remain open.
+
+Validation: **179 tests passed**, including all four cursor orders, ties, next/previous,
+concurrent insertions, PostgreSQL microseconds, membership/account boundaries, literal
+wildcards, exact ranges, invalid direct requests and date boundaries. TypeScript,
+frozen-lockfile installation and the production build passed. The
+[search audit](docs/audit/2026-11-30/search-report.json) records browser workflows,
+responsive/accessibility checks, screenshots and 10,000-row representative query plans.
+The generated migration changes only two indexes and no financial rows. Its build can
+block concurrent writes on a populated deployment; queries remain correct before it.
+
+The [separate native/authentication planning PR](https://github.com/EvolutionX-10/split/pull/7)
+can be reviewed independently. It proposes SwiftUI/Compose and optional passwords/passkeys,
+with API/identity proof gates before native scaffolding or authentication replacement.
+
+**Still open:** cross-group/activity search, drafts/editing/export, broader performance measurement, complete scoped
 offline snapshots, and the feature backlog. The audit below describes the original
 revision; the progress sections above record subsequent fixes.
 

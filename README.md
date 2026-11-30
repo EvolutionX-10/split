@@ -21,6 +21,13 @@ A responsive progressive web app for splitting expenses with friends. Built with
 - Settle up with any group member, with support for partial and overpayments
 - Real-time balance calculations showing exactly who owes whom
 
+**Expense history**
+
+- Search descriptions literally, including `%`, `_`, and backslashes
+- Filter by category, payer, Kolkata date range, and exact amount range
+- Sort by date or amount, with 50-row Next/Previous pages and shareable URL state
+- Filter the currently loaded page offline; reconnect to search the full history
+
 **Analytics**
 
 - Spending breakdown by category (donut chart)
@@ -212,6 +219,36 @@ The current reporting day participates in the cache key, and the action rechecks
 membership before reading a cached result. `bun run benchmark:analytics` compares the old
 nested chart lookup with the indexed reducer. These local calculation timings exclude
 queries, transport, and rendering; they are not field performance or a CI timing gate.
+
+### Expense search and history
+
+Group expense history uses validated URL filters and 50-row keyset pages rather than
+shipping every expense to the browser. Next/Previous/First-page links retain filters;
+changing a filter starts a fresh page. Date boundaries use Asia/Kolkata, independent
+of the browser timezone. Search text is a literal case-insensitive description match,
+not SQL wildcards. Group balances and pending changes remain independent of filters.
+
+Cursors preserve PostgreSQL microseconds and are bound to the account, group and filters.
+They are navigation positions, not authorization: every read rechecks current membership.
+Concurrent new rows can change counts; use First page to refresh the newest results.
+
+Offline search covers only the current page already in memory, clearly labeled with
+its loaded count. It does not search unloaded pages or persist a private search index.
+Private-page reloads still show the public offline fallback. Reapply while online to
+search the full server history. Cross-group/transaction activity search and complete
+account-scoped offline history remain roadmap work.
+
+[`drizzle/0003_expense_history_indexes.sql`](drizzle/0003_expense_history_indexes.sql)
+adds group/date/id and group/amount/id indexes. Queries work before this migration;
+apply it through your reviewed migration process for indexed paging. Index creation
+can block writes on populated tables, so schedule it appropriately for your deployment.
+It does not change financial rows. Literal substring matching, filtered counts, and
+payer options can still scan matching data; these indexes are not a full-text search engine.
+
+Browser and query-plan evidence is in
+[`docs/audit/2026-11-30/search-report.json`](docs/audit/2026-11-30/search-report.json).
+The separate [native and authentication proposal](https://github.com/EvolutionX-10/split/pull/7)
+plans Swift/Kotlin clients, passwords and passkeys; this feature does not implement them.
 
 ### Ledger preflight and membership migration
 
