@@ -1,0 +1,75 @@
+{
+	"date": "2026-11-30",
+	"base_commit": "ff5ec1248b3c1ec65e8c42cfca1c78fcc4f3e3ce",
+	"scope": "Partial N0: principal-based ledger services, draft v1 command adapter/schema, portable split/date fixtures and receipt compatibility. A0 source research and proof matrix; authority/native API not enabled.",
+	"environment": {
+		"runtime": "Bun 1.3.14 / Node.js 24.22.3",
+		"database": "Disposable local PostgreSQL 17",
+		"authentication": "Ordinary database session for synthetic browser account; production auth provider unchanged"
+	},
+	"checks": {
+		"frozen_install": "passed; no dependency/lock change",
+		"typecheck": "passed",
+		"production_build": "passed",
+		"contract_schema_drift": "passed; added to CI",
+		"regressions": {
+			"passed": 245,
+			"failed": 0,
+			"files": 8,
+			"expect_calls": 146318
+		},
+		"original_action_receipts": {
+			"base_commit": "ff5ec12",
+			"passed": 2,
+			"method": "Detached origin/main worktree, original actions and disposable test schema produced both frozen SHA-256 hashes independently of the new service implementation"
+		},
+		"portable_corpus": {
+			"split_vectors": 20,
+			"instant_vectors": 5,
+			"consumer": "TypeScript; native consumers not implemented"
+		},
+		"independent_review": "No actionable regression found; independent adapter assertions, typecheck and frozen hash verification passed"
+	},
+	"coverage": [
+		"Services validate commands and enforce ownership/participant/live-membership checks independently of action wrappers",
+		"Malformed principal rejected; trusted principal adapter is distinct from input ownerId",
+		"Concurrent web/v1 replay of identical normalized intent produces one ledger write and receipt",
+		"Frozen pre-extraction receipt replay returns the original entity and changed decimal representation conflicts",
+		"Receipt insertion failure rolls back the command with no committed acknowledgement",
+		"Removed member cannot retry previously acknowledged command",
+		"Strict v1 amounts, dates, fields, versions, split totals and notes; UTF-16 tie/identity and millisecond/Kolkata fixture rules"
+	],
+	"browser": {
+		"browser": "156.0.8078.79",
+		"widths": [1440, 390],
+		"checks": [
+			"Desktop expense writes exact conserved shares through the extracted service",
+			"Recording received payment invalidates the full group balance",
+			"Mobile offline save writes nothing until reconnect",
+			"Reconnect commits one expense and clears its pending command",
+			"Reload preserves exactly two expenses, one payment and three receipts"
+		],
+		"totals": {
+			"expenses": 2,
+			"payments": 1,
+			"receipts": 3
+		},
+		"pending": 0,
+		"errors": []
+	},
+	"rollout": {
+		"schema_changes": false,
+		"new_public_routes": false,
+		"provider_changes": false,
+		"production_data_access": false,
+		"web_behavior": "Existing expense/payment action inputs, return values, queue format and cache invalidation retained"
+	},
+	"limitations": [
+		"A0 authority selection and real Google/password/passkey/recovery/native PKCE/revocation/migration proof remain open",
+		"No native builds, associated domains, device measurements or app-store provisioning",
+		"No native bearer verifier or public HTTP/OpenAPI boundary; internal Principal shape validates structure only, not identity",
+		"JSON Schema is draft wire shape; domain rules and authorization require runtime adapter/services",
+		"Old commands must retry their original representation; arbitrary legacy-to-v1 re-encoding under an old ID can conflict",
+		"Local production-browser smoke is recorded evidence, not a committed browser CI suite; Google OAuth is not exercised by database-session fixtures"
+	]
+}

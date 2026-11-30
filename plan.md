@@ -499,3 +499,33 @@ follow their explicit gates. Web feature delivery can continue alongside the pro
 The proposals include primary sources, constraints, relative effort and acceptance tests.
 No identity provider, email sender, native project, secret, signing account, migration or
 store release has been provisioned. Native performance must be measured on devices.
+
+### A0/N0 foundation progress — 30 November 2026
+
+- [x] Extract expense/payment application services with an explicit internal principal
+      and database dependency. Existing web actions keep session verification and cache
+      invalidation; financial policy, transactions and receipt normalization are preserved.
+- [x] Add a strict draft v1 command adapter with minor-unit strings, integer basis points,
+      UTC millisecond instants and a generated JSON Schema checked in CI. Its internal
+      executor calls the same services; it is not a public API or native token verifier.
+- [x] Publish 25 portable split/date vectors and a TypeScript consumer for future
+      Swift/Kotlin ports, including UTF-16 remainder ties and distinct Unicode IDs.
+- [x] Freeze pre-extraction expense/payment receipt hashes, verify both against original
+      actions at `ff5ec12`, and test current replay against independently seeded receipts.
+- [x] Record [A0 source evidence and proof requirements](docs/authentication-spike.md),
+      including deployed identity-binding preflight and direct native passkey/token gaps.
+- [ ] Complete the isolated authority proof, select domains/authority, and demonstrate
+      real-provider recovery, migration/rollback, native PKCE and passkey/token behavior.
+- [ ] Publish an authorized HTTP/OpenAPI boundary and prove generated native clients.
+
+Validation: **245 tests passed**, plus two separate checks of frozen hashes using the
+original actions. Frozen dependency install, contract drift check, TypeScript and the
+production build passed. A production-browser smoke test exercised desktop expense
+and payment writes, then mobile offline save/reconnect/reload: two expenses, one payment,
+three receipts, no pending commands and no page errors. See the
+[service boundary documentation](docs/api-foundation.md) and
+[audit report](docs/audit/2026-11-30/native-foundation-report.json).
+
+These are partial N0 and A0 preparation results. The authority acceptance gate, native
+builds, monorepo move, complete read API, snapshots and distribution remain open. No
+provider configuration, database migration or production financial repair was performed.

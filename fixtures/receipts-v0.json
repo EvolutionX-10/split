@@ -1,0 +1,48 @@
+{
+	"description": "Frozen pre-extraction receipt normalization examples. Expected canonical JSON and SHA-256 were captured independently; do not regenerate as an update shortcut.",
+	"receipts": [
+		{
+			"kind": "add_expense",
+			"entityId": "91000000-0000-4000-8000-000000000001",
+			"input": {
+				"ownerId": "alice",
+				"mutationId": "90000000-0000-4000-8000-00000000000A",
+				"groupId": "10000000-0000-4000-8000-000000000001",
+				"amount": "010.0",
+				"description": " Dinner ",
+				"category": "food",
+				"splitType": "equal",
+				"expenseDate": "2026-11-30T23:59:59.123+05:30",
+				"paidBy": "alice",
+				"splits": [
+					{
+						"userId": "bob",
+						"amount": "00",
+						"percentage": "0.0"
+					},
+					{
+						"userId": "alice"
+					}
+				],
+				"ignored": "legacy schemas strip this unknown field"
+			},
+			"canonicalJson": "{\"amount\":\"010.0\",\"category\":\"food\",\"description\":\"Dinner\",\"expenseDate\":\"2026-11-30T18:29:59.123Z\",\"groupId\":\"10000000-0000-4000-8000-000000000001\",\"mutationId\":\"90000000-0000-4000-8000-00000000000a\",\"ownerId\":\"alice\",\"paidBy\":\"alice\",\"splitType\":\"equal\",\"splits\":[{\"amount\":\"00\",\"percentage\":\"0.0\",\"userId\":\"bob\"},{\"userId\":\"alice\"}]}",
+			"payloadHash": "46fc49d32d93c3aa60562f6270b57ce1f149b5f584862e965f6c7d9e24d15c44"
+		},
+		{
+			"kind": "settle_up",
+			"entityId": "91000000-0000-4000-8000-000000000002",
+			"input": {
+				"ownerId": "alice",
+				"mutationId": "90000000-0000-4000-8000-00000000000B",
+				"groupId": "10000000-0000-4000-8000-000000000001",
+				"amount": "010.0",
+				"fromUserId": "alice",
+				"toUserId": "bob",
+				"ignored": "strip"
+			},
+			"canonicalJson": "{\"amount\":\"010.0\",\"fromUserId\":\"alice\",\"groupId\":\"10000000-0000-4000-8000-000000000001\",\"mutationId\":\"90000000-0000-4000-8000-00000000000b\",\"ownerId\":\"alice\",\"toUserId\":\"bob\"}",
+			"payloadHash": "46ea4ac08e91cc5fae51c53e2123830cef86d40cbb2686fe0e2a3bec7a2d218c"
+		}
+	]
+}

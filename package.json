@@ -8,6 +8,7 @@
 		"start": "next start",
 		"test": "bun test",
 		"typecheck": "tsc --noEmit",
+		"check:contracts": "bun scripts/ledger-contract.ts",
 		"benchmark:analytics": "bun scripts/benchmark-analytics.ts",
 		"benchmark:splits": "bun scripts/benchmark-splits.ts",
 		"db:push": "drizzle-kit push"

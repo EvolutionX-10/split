@@ -1,0 +1,665 @@
+{
+	"specVersion": "1",
+	"currency": "INR",
+	"limits": {
+		"maximumAmountMinor": "9999999999",
+		"maximumParticipants": 100,
+		"percentageTotalBasisPoints": 10000
+	},
+	"reportTimeZone": "Asia/Kolkata",
+	"splitCases": [
+		{
+			"id": "equal-unicode-identities-are-not-normalized",
+			"note": "U+00E9 and U+0065 U+0301 are different IDs; comparing or deduplicating normalized display text would change the result.",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "1",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "user-\u00e9"
+					},
+					{
+						"userId": "user-e\u0301"
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "user-\u00e9",
+						"amountMinor": "0"
+					},
+					{
+						"userId": "user-e\u0301",
+						"amountMinor": "1"
+					}
+				]
+			}
+		},
+		{
+			"id": "equal-one-paise-three-people",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "1",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "b"
+					},
+					{
+						"userId": "a"
+					},
+					{
+						"userId": "c"
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "b",
+						"amountMinor": "0"
+					},
+					{
+						"userId": "a",
+						"amountMinor": "1"
+					},
+					{
+						"userId": "c",
+						"amountMinor": "0"
+					}
+				]
+			}
+		},
+		{
+			"id": "equal-three-paise-five-people",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "3",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "e"
+					},
+					{
+						"userId": "c"
+					},
+					{
+						"userId": "a"
+					},
+					{
+						"userId": "d"
+					},
+					{
+						"userId": "b"
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "e",
+						"amountMinor": "0"
+					},
+					{
+						"userId": "c",
+						"amountMinor": "1"
+					},
+					{
+						"userId": "a",
+						"amountMinor": "1"
+					},
+					{
+						"userId": "d",
+						"amountMinor": "0"
+					},
+					{
+						"userId": "b",
+						"amountMinor": "1"
+					}
+				]
+			}
+		},
+		{
+			"id": "equal-reordering-does-not-move-remainders",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "3",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "b"
+					},
+					{
+						"userId": "d"
+					},
+					{
+						"userId": "a"
+					},
+					{
+						"userId": "c"
+					},
+					{
+						"userId": "e"
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "b",
+						"amountMinor": "1"
+					},
+					{
+						"userId": "d",
+						"amountMinor": "0"
+					},
+					{
+						"userId": "a",
+						"amountMinor": "1"
+					},
+					{
+						"userId": "c",
+						"amountMinor": "1"
+					},
+					{
+						"userId": "e",
+						"amountMinor": "0"
+					}
+				]
+			}
+		},
+		{
+			"id": "equal-maximum-amount",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "9999999999",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "c"
+					},
+					{
+						"userId": "a"
+					},
+					{
+						"userId": "b"
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "c",
+						"amountMinor": "3333333333"
+					},
+					{
+						"userId": "a",
+						"amountMinor": "3333333333"
+					},
+					{
+						"userId": "b",
+						"amountMinor": "3333333333"
+					}
+				]
+			}
+		},
+		{
+			"id": "equal-utf16-order-differs-from-scalar-order",
+			"note": "U+10000 has UTF-16 units D800 DC00 and sorts before U+E000, although U+10000 is the larger Unicode scalar.",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "1",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "user-\ue000"
+					},
+					{
+						"userId": "user-\ud800\udc00"
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "user-\ue000",
+						"amountMinor": "0"
+					},
+					{
+						"userId": "user-\ud800\udc00",
+						"amountMinor": "1"
+					}
+				]
+			}
+		},
+		{
+			"id": "percentage-half-paise-tie",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "5",
+				"splitType": "percentage",
+				"splits": [
+					{
+						"userId": "b",
+						"basisPoints": 5000
+					},
+					{
+						"userId": "a",
+						"basisPoints": 5000
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "b",
+						"amountMinor": "2"
+					},
+					{
+						"userId": "a",
+						"amountMinor": "3"
+					}
+				]
+			}
+		},
+		{
+			"id": "percentage-remainder-precedes-id-order",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "1",
+				"splitType": "percentage",
+				"splits": [
+					{
+						"userId": "a",
+						"basisPoints": 100
+					},
+					{
+						"userId": "b",
+						"basisPoints": 9900
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "a",
+						"amountMinor": "0"
+					},
+					{
+						"userId": "b",
+						"amountMinor": "1"
+					}
+				]
+			}
+		},
+		{
+			"id": "percentage-three-weights-two-remainders",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "5",
+				"splitType": "percentage",
+				"splits": [
+					{
+						"userId": "b",
+						"basisPoints": 3333
+					},
+					{
+						"userId": "a",
+						"basisPoints": 3333
+					},
+					{
+						"userId": "c",
+						"basisPoints": 3334
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "b",
+						"amountMinor": "1"
+					},
+					{
+						"userId": "a",
+						"amountMinor": "2"
+					},
+					{
+						"userId": "c",
+						"amountMinor": "2"
+					}
+				]
+			}
+		},
+		{
+			"id": "percentage-maximum-amount",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "9999999999",
+				"splitType": "percentage",
+				"splits": [
+					{
+						"userId": "a",
+						"basisPoints": 3333
+					},
+					{
+						"userId": "b",
+						"basisPoints": 6667
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "a",
+						"amountMinor": "3333000000"
+					},
+					{
+						"userId": "b",
+						"amountMinor": "6666999999"
+					}
+				]
+			}
+		},
+		{
+			"id": "percentage-explicit-zero-share",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "1",
+				"splitType": "percentage",
+				"splits": [
+					{
+						"userId": "a",
+						"basisPoints": 10000
+					},
+					{
+						"userId": "b",
+						"basisPoints": 0
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "a",
+						"amountMinor": "1"
+					},
+					{
+						"userId": "b",
+						"amountMinor": "0"
+					}
+				]
+			}
+		},
+		{
+			"id": "exact-explicit-zero-share",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "30",
+				"splitType": "exact",
+				"splits": [
+					{
+						"userId": "a",
+						"amountMinor": "10"
+					},
+					{
+						"userId": "b",
+						"amountMinor": "20"
+					},
+					{
+						"userId": "c",
+						"amountMinor": "0"
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "a",
+						"amountMinor": "10"
+					},
+					{
+						"userId": "b",
+						"amountMinor": "20"
+					},
+					{
+						"userId": "c",
+						"amountMinor": "0"
+					}
+				]
+			}
+		},
+		{
+			"id": "exact-maximum-amount",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "9999999999",
+				"splitType": "exact",
+				"splits": [
+					{
+						"userId": "b",
+						"amountMinor": "9999999998"
+					},
+					{
+						"userId": "a",
+						"amountMinor": "1"
+					}
+				]
+			},
+			"expected": {
+				"ok": true,
+				"shares": [
+					{
+						"userId": "b",
+						"amountMinor": "9999999998"
+					},
+					{
+						"userId": "a",
+						"amountMinor": "1"
+					}
+				]
+			}
+		},
+		{
+			"id": "reject-zero-total",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "0",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "a"
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"field": "amount"
+			}
+		},
+		{
+			"id": "reject-total-above-maximum",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "10000000000",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "a"
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"field": "amount"
+			}
+		},
+		{
+			"id": "reject-duplicate-participant",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "100",
+				"splitType": "equal",
+				"splits": [
+					{
+						"userId": "a"
+					},
+					{
+						"userId": "a"
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"field": "members"
+			}
+		},
+		{
+			"id": "reject-exact-under-by-one-paise",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "100",
+				"splitType": "exact",
+				"splits": [
+					{
+						"userId": "a",
+						"amountMinor": "99"
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"field": "splits",
+				"remaining": {
+					"unit": "minor",
+					"value": "1"
+				}
+			}
+		},
+		{
+			"id": "reject-exact-over-by-one-paise",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "100",
+				"splitType": "exact",
+				"splits": [
+					{
+						"userId": "a",
+						"amountMinor": "101"
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"field": "splits",
+				"remaining": {
+					"unit": "minor",
+					"value": "-1"
+				}
+			}
+		},
+		{
+			"id": "reject-incomplete-percentages",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "100",
+				"splitType": "percentage",
+				"splits": [
+					{
+						"userId": "a",
+						"basisPoints": 9999
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"field": "splits",
+				"remaining": {
+					"unit": "basisPoints",
+					"value": "1"
+				}
+			}
+		},
+		{
+			"id": "reject-no-participants",
+			"input": {
+				"currency": "INR",
+				"amountMinor": "100",
+				"splitType": "equal",
+				"splits": []
+			},
+			"expected": {
+				"ok": false,
+				"field": "members"
+			}
+		}
+	],
+	"instantCases": [
+		{
+			"id": "last-millisecond-of-kolkata-day",
+			"input": {
+				"instant": "2026-11-30T18:29:59.999Z"
+			},
+			"expected": {
+				"ok": true,
+				"canonicalUtc": "2026-11-30T18:29:59.999Z",
+				"reportDay": "2026-11-30"
+			}
+		},
+		{
+			"id": "first-millisecond-of-kolkata-day",
+			"input": {
+				"instant": "2026-11-30T18:30:00.000Z"
+			},
+			"expected": {
+				"ok": true,
+				"canonicalUtc": "2026-11-30T18:30:00.000Z",
+				"reportDay": "2026-12-01"
+			}
+		},
+		{
+			"id": "positive-offset-preserves-milliseconds",
+			"input": {
+				"instant": "2026-12-01T00:00:00.123+05:30"
+			},
+			"expected": {
+				"ok": true,
+				"canonicalUtc": "2026-11-30T18:30:00.123Z",
+				"reportDay": "2026-12-01"
+			}
+		},
+		{
+			"id": "negative-offset-same-instant",
+			"input": {
+				"instant": "2026-11-30T13:30:00.123-05:00"
+			},
+			"expected": {
+				"ok": true,
+				"canonicalUtc": "2026-11-30T18:30:00.123Z",
+				"reportDay": "2026-12-01"
+			}
+		},
+		{
+			"id": "reject-offset-free-local-text",
+			"input": {
+				"instant": "2026-12-01T00:00:00.123"
+			},
+			"expected": {
+				"ok": false
+			}
+		}
+	]
+}
