@@ -35,7 +35,7 @@
 		"corpusVectorsCovered": 25,
 		"jarBuild": "passed",
 		"fixturePathOverride": "passed",
-		"dependencyPolicy": "Explicit versions, dependency locks, SHA256 verification metadata; clean test run with strict verification"
+		"dependencyPolicy": "Explicit versions, dependency locks, SHA256 verification metadata; clean test/jar run with strict verification and an initially empty Gradle user home"
 	},
 	"coverage": [
 		"Integer-only currency allocation and checked backend-safe aggregate bounds",

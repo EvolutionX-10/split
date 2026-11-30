@@ -110,5 +110,8 @@ diffs before accepting them:
 
 Generated checksums pin the artifacts obtained during the reviewed resolution;
 they do not by themselves establish publisher authenticity. Do not update them just
-to suppress an unexplained verification failure. Fixture/specification changes
+to suppress an unexplained verification failure. Repeat strict verification with
+an empty `GRADLE_USER_HOME` before submitting dependency updates: a warm cache may
+hide missing checksums for parent POMs or other resolution metadata.
+Fixture/specification changes
 require the shared cross-client compatibility review described in the ledger spec.
