@@ -529,3 +529,28 @@ three receipts, no pending commands and no page errors. See the
 These are partial N0 and A0 preparation results. The authority acceptance gate, native
 builds, monorepo move, complete read API, snapshots and distribution remain open. No
 provider configuration, database migration or production financial repair was performed.
+
+### Isolated authority proof — 30 November 2026
+
+- [x] Add an unshipped Better Auth/OAuth Provider/Passkey 1.7.29 package with an
+      independent frozen lockfile, disposable Postgres schema and separate CI job.
+- [x] Exercise optional password setup on imported synthetic Google identities,
+      email verification, reset expiry/reuse, browser-session revocation and reset limits.
+- [x] Exercise public-client S256, exact redirects/resources, strict API token checks,
+      credential confusion, refresh rotation/replay and actual JWT expiry after revocation.
+- [x] Exercise browser passkey registration/login with a virtual resident authenticator,
+      stale enrollment, replay and signed challenge/origin/RP/user-verification negatives.
+- [x] Check preserved ledger IDs/receipt hashes, ambiguous identity rejection, partial
+      import rollback, forced reauthentication policy and connection/schema isolation.
+
+Validation: **35 proof checks and 245 shipping tests passed**. Both package type
+checks/frozen installs, contract drift check, production build and public browser smoke
+passed. See the [results and remaining gates](docs/authentication-proof-results.md)
+and [sanitized audit](docs/audit/2026-11-30/auth-proof-report.json). Local browser
+downloads were blocked; local checks use installed Chromium and CI installs its own.
+
+Better Auth remains a staging candidate. A0 is open for real Google/mail/domain/native
+flows, operational migration/rollback, recovery and grant-revocation acceptance. No
+shipping auth/provider/schema/root-dependency change, native client or monorepo move
+is included. The next step is owned-staging authority integration and those acceptance
+checks before enabling passwords/passkeys for users.

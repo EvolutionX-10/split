@@ -39,3 +39,7 @@ The [native foundation report](native-foundation-report.json) records the subseq
 shared-service extraction, draft command/portable fixtures, frozen receipt compatibility,
 and production-browser expense/payment/offline smoke checks. This does not establish
 native authentication, builds or device performance.
+
+The [isolated authentication proof](auth-proof-report.json) subsequently records
+candidate password/recovery, OAuth and virtual-browser passkey checks, with its
+[scope and staging gaps](../../authentication-proof-results.md).

@@ -1,0 +1,241 @@
+{
+	"executedAt": "2026-11-30T18:19:38.014Z",
+	"candidate": "Better Auth 1.7.29",
+	"database": "Disposable local PostgreSQL schema",
+	"checks": [
+		{
+			"name": "isolation refuses remote databases and PostgreSQL URI overrides",
+			"status": "passed",
+			"durationMs": 1
+		},
+		{
+			"name": "migration refuses duplicate provider bindings atomically",
+			"status": "passed",
+			"durationMs": 9
+		},
+		{
+			"name": "migration refuses email-fold collisions and quarantines unknown contacts",
+			"status": "passed",
+			"durationMs": 12
+		},
+		{
+			"name": "partial identity import rolls back when a later account write fails",
+			"status": "passed",
+			"durationMs": 27
+		},
+		{
+			"name": "verified synthetic Google identities import without changing ledger IDs or receipts",
+			"status": "passed",
+			"durationMs": 30
+		},
+		{
+			"name": "legacy browser sessions are not silently adopted by the candidate authority",
+			"status": "passed",
+			"durationMs": 26
+		},
+		{
+			"name": "candidate session resolves the same existing owner and receipt namespace",
+			"status": "passed",
+			"durationMs": 22
+		},
+		{
+			"name": "password enrollment requires an authenticated fresh verified account",
+			"status": "passed",
+			"durationMs": 211
+		},
+		{
+			"name": "password sign-in preserves the Google-linked ID and rejects wrong passwords",
+			"status": "passed",
+			"durationMs": 325
+		},
+		{
+			"name": "unverified signup must verify through the local mail sink before password login",
+			"status": "passed",
+			"durationMs": 386
+		},
+		{
+			"name": "reset responses do not disclose existence and callback origins are checked",
+			"status": "passed",
+			"durationMs": 79
+		},
+		{
+			"name": "password reset tokens expire and are consumed once; reset revokes old sessions",
+			"status": "passed",
+			"durationMs": 416
+		},
+		{
+			"name": "sign-out invalidates the authoritative session",
+			"status": "passed",
+			"durationMs": 176
+		},
+		{
+			"name": "database-backed reset throttling ignores forged client IP headers",
+			"status": "passed",
+			"durationMs": 32
+		},
+		{
+			"name": "OAuth public client has no client secret",
+			"status": "passed",
+			"durationMs": 31
+		},
+		{
+			"name": "OAuth discovery advertises the tested issuer and S256 flow",
+			"status": "passed",
+			"durationMs": 8
+		},
+		{
+			"name": "OAuth exact callback blocks unregistered paths and hosts",
+			"status": "passed",
+			"durationMs": 25
+		},
+		{
+			"name": "OAuth requires S256 and a linked API resource",
+			"status": "passed",
+			"durationMs": 31
+		},
+		{
+			"name": "OAuth PKCE rejects missing/wrong verifiers and code bindings",
+			"status": "passed",
+			"durationMs": 189
+		},
+		{
+			"name": "OAuth API rejects wrong issuer/audience/scope/client and ID tokens",
+			"status": "passed",
+			"durationMs": 104
+		},
+		{
+			"name": "OAuth API rejects same-key session JWTs and disables browser token route",
+			"status": "passed",
+			"durationMs": 16
+		},
+		{
+			"name": "OAuth boundary rejects mixed principals and session cookies as bearer tokens",
+			"status": "passed",
+			"durationMs": 77
+		},
+		{
+			"name": "OAuth refresh rotates and replay invalidates the token family",
+			"status": "passed",
+			"durationMs": 132
+		},
+		{
+			"name": "OAuth revokes refresh; local access JWT lasts until expiry",
+			"status": "passed",
+			"durationMs": 4577
+		},
+		{
+			"name": "passkey: real browser enrollment preserves migrated user ID",
+			"status": "passed",
+			"durationMs": 178
+		},
+		{
+			"name": "passkey: stale sessions cannot enroll an additional credential",
+			"status": "passed",
+			"durationMs": 33
+		},
+		{
+			"name": "passkey: real browser sign-in returns the same internal user",
+			"status": "passed",
+			"durationMs": 102
+		},
+		{
+			"name": "passkey: independently signed control assertion succeeds",
+			"status": "passed",
+			"durationMs": 83
+		},
+		{
+			"name": "passkey: consumed challenge cannot create another session",
+			"status": "passed",
+			"durationMs": 30
+		},
+		{
+			"name": "passkey: server rejects signed wrong challenge",
+			"status": "passed",
+			"durationMs": 63
+		},
+		{
+			"name": "passkey: server rejects signed wrong origin",
+			"status": "passed",
+			"durationMs": 68
+		},
+		{
+			"name": "passkey: server rejects signed wrong rpId",
+			"status": "passed",
+			"durationMs": 66
+		},
+		{
+			"name": "passkey: server rejects signed wrong userVerification",
+			"status": "passed",
+			"durationMs": 70
+		},
+		{
+			"name": "passkey: rejected assertions leave the original credential usable",
+			"status": "passed",
+			"durationMs": 65
+		},
+		{
+			"name": "authentication proof leaves original financial records and receipt hashes unchanged",
+			"status": "passed",
+			"durationMs": 9
+		}
+	],
+	"migration": {
+		"fingerprint": "415417c9bb112f73b467c42d87aea7676bf6b8c085c826761ed2351442f3fd66",
+		"importedUsers": 2,
+		"quarantinedUsers": 1,
+		"googleLogin": "synthetic bindings only"
+	},
+	"password": {
+		"hash": "Library default scrypt; parameters not a production calibration",
+		"mail": "In-memory sink only",
+		"enrollment": "Guarded server method; initial Google session is a privileged fixture"
+	},
+	"oauth": {
+		"publicClient": true,
+		"pkce": "S256",
+		"accessTokenTtlSeconds": 5,
+		"refreshReplayGraceSeconds": 0,
+		"remainingMsAtRefreshRevocation": 4395,
+		"observedExpiry": true
+	},
+	"passkey": {
+		"engine": "Chromium",
+		"browser": "156.0.8078.79",
+		"syntheticResidentCredentials": 1,
+		"negativeAssertions": 5
+	},
+	"cleanup": "completed before report was written",
+	"repositoryBase": "b811e5f2e9fdc35a45ca1c6be69e8658ef0fb50e",
+	"shippingValidation": {
+		"regressionTests": 245,
+		"failures": 0,
+		"testFiles": 8,
+		"frozenInstall": "passed; root lock unchanged",
+		"typecheck": "passed",
+		"contractDrift": "passed",
+		"productionBuild": "passed",
+		"productionBrowserSmoke": [
+			"Landing and login return 200",
+			"Anonymous dashboard redirects to login",
+			"No page errors"
+		],
+		"authProviderChange": false,
+		"productionMigration": false
+	},
+	"experimentValidation": {
+		"frozenInstall": "passed with lifecycle scripts disabled",
+		"typecheck": "passed",
+		"registryAudit": "No advisories returned for isolated lock at check time",
+		"ci": "Separate job installs its own browser and runs the same proof"
+	},
+	"limitations": [
+		"Synthetic Google bindings and privileged initial sessions; actual Google OAuth not configured or exercised",
+		"In-memory mail sink, not live delivery; reset expiry forced in disposable storage",
+		"Local Chromium virtual authenticator and signed assertion fixtures, not biometrics, Safari or device association",
+		"Local browser download domains returned 403; installed Chromium used instead; CI browser is separately installed",
+		"Native app/system-browser callbacks, direct passkey-to-scoped-token flow and physical-device performance unverified",
+		"Import rollback and unchanged financial references do not prove full cutover rollback, post-migration receipt replay or pending queue/account-switch behavior",
+		"Verification-link expiry/reuse, method removal, lost-device/deletion and reset effects on native grants remain open",
+		"Candidate eligibility only; no production authority, domain, mail sender, token lifetime or abuse policy selected"
+	]
+}
