@@ -17,7 +17,7 @@ export default function GroupTabs({ groupId }: Props) {
 	const base = `/groups/${groupId}`;
 
 	return (
-		<div className="border-border flex scrollbar-none overflow-x-auto border-b">
+		<nav aria-label="Group" className="border-border grid grid-cols-2 border-b min-[400px]:flex min-[400px]:flex-wrap">
 			{tabs.map((tab) => {
 				const href = `${base}${tab.href}`;
 				const active = tab.href === "" ? pathname === base : pathname.startsWith(href);
@@ -27,7 +27,8 @@ export default function GroupTabs({ groupId }: Props) {
 						prefetch={true}
 						key={tab.href}
 						href={href}
-						className={`shrink-0 border-b-2 px-5 py-3 text-sm font-medium transition-colors ${
+						aria-current={active ? "page" : undefined}
+						className={`shrink-0 border-b-2 px-3 py-3 text-sm font-medium transition-colors sm:px-5 ${
 							active ? "border-primary text-foreground" : "text-muted-foreground border-transparent"
 						}`}
 					>
@@ -35,6 +36,6 @@ export default function GroupTabs({ groupId }: Props) {
 					</Link>
 				);
 			})}
-		</div>
+		</nav>
 	);
 }

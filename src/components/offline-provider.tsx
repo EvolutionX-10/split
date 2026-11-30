@@ -117,21 +117,21 @@ export default function OfflineProvider({ ownerId, children }: { ownerId: string
 	}
 	if (!ready)
 		return (
-			<div className="p-6 text-center">
+			<main id="main-content" tabIndex={-1} className="mx-auto max-w-xl p-6 text-center">
 				{error && <p role="alert">{error}</p>}
 				<p>Verify or reopen your account to continue.</p>
 				<a href="/dashboard" className="underline">
 					Reopen account
 				</a>
 				<p>Pending changes stay on this device for the account that saved them.</p>
-			</div>
+			</main>
 		);
 	const syncing = items.filter((item) => item.status === "syncing").length;
 	const attention = items.filter((item) => item.status === "failed" || item.status === "paused").length;
 	return (
 		<AccountContext.Provider value={{ ownerId, logout }}>
 			{(!online || items.length > 0 || error) && (
-				<div role="status" className="bg-indigo-950 p-3 text-center text-sm">
+				<div role="status" className="bg-indigo-950 p-3 text-center text-sm sm:ml-20 lg:ml-60">
 					{error ||
 						(!online
 							? `Offline · ${items.length} saved changes`
@@ -141,13 +141,13 @@ export default function OfflineProvider({ ownerId, children }: { ownerId: string
 									? `${attention} changes need attention`
 									: `${items.length} changes waiting to sync`)}
 					{items.length > 0 && (
-						<Link href="/sync" className="ml-2 underline">
+						<Link href="/sync" className="ml-2 inline-flex min-h-11 items-center underline">
 							Review changes
 						</Link>
 					)}
 					{online && items.some((item) => item.status === "pending") && (
 						<button
-							className="ml-2 underline"
+							className="ml-2 inline-flex min-h-11 items-center underline"
 							onClick={() =>
 								void flushQueue(ownerId).catch(() =>
 									setError("Sync could not start. Your saved changes remain on this device."),

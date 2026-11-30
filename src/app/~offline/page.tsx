@@ -2,7 +2,11 @@ import { WifiOff } from "lucide-react";
 
 export default function OfflinePage() {
 	return (
-		<main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+		<main
+			id="main-content"
+			tabIndex={-1}
+			className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center"
+		>
 			<div className="bg-muted flex h-16 w-16 items-center justify-center rounded-2xl">
 				<WifiOff className="text-muted-foreground h-7 w-7" />
 			</div>

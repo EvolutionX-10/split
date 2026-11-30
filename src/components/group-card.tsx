@@ -17,7 +17,7 @@ export default function GroupCard({ group }: { group: Group }) {
 
 	return (
 		<Link prefetch={true} href={`/groups/${group.id}`}>
-			<div className="border-border bg-card flex items-center gap-4 rounded-2xl border p-4 transition-transform active:scale-[0.98]">
+			<div className="border-border bg-card grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 rounded-2xl border p-4 transition-transform active:scale-[0.98]">
 				{/* Accent dot / avatar */}
 				<div
 					className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-semibold text-white"
@@ -28,7 +28,7 @@ export default function GroupCard({ group }: { group: Group }) {
 
 				{/* Info */}
 				<div className="min-w-0 flex-1">
-					<p className="text-foreground truncate font-medium">{group.name}</p>
+					<p className="text-foreground font-medium break-words">{group.name}</p>
 					<div className="mt-0.5 flex items-center gap-1">
 						<Users size={12} className="text-muted-foreground" />
 						<span className="text-muted-foreground text-xs">{group.memberCount} members</span>
@@ -36,12 +36,12 @@ export default function GroupCard({ group }: { group: Group }) {
 				</div>
 
 				{/* Balance */}
-				<div className="shrink-0 text-right">
+				<div className="col-start-2 border-t pt-3">
 					{isEven ? (
 						<p className="text-muted-foreground text-xs">Settled up</p>
 					) : (
 						<>
-							<p className={`text-sm font-semibold ${isOwed ? "text-emerald-500" : "text-rose-500"}`}>
+							<p className={`text-sm font-semibold ${isOwed ? "text-emerald-400" : "text-rose-400"}`}>
 								{isOwed ? "+" : "-"}₹{amount}
 							</p>
 							<p className="text-muted-foreground text-xs">{isOwed ? "you're owed" : "you owe"}</p>

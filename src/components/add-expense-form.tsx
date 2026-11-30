@@ -112,25 +112,26 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 	}
 
 	return (
-		<div className="flex h-dvh flex-col">
+		<div className="mx-auto flex w-full max-w-2xl flex-col">
 			{/* Header */}
 			<div className="border-border flex items-center gap-3 border-b px-4 pb-4">
 				<button
 					onClick={() => router.back()}
-					className="hover:bg-muted flex h-9 w-9 items-center justify-center rounded-full"
+					aria-label="Back"
+					className="hover:bg-muted flex h-11 w-11 items-center justify-center rounded-full"
 				>
 					<ArrowLeft className="h-5 w-5" />
 				</button>
 				<h1 className="font-semibold">Add Expense</h1>
 			</div>
 
-			<div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-4 pb-24">
+			<div className="flex flex-col gap-5 px-4 py-4">
 				{/* Amount */}
 				<div className="flex flex-col items-center gap-1 py-4">
 					<Label htmlFor="expense-amount" className="text-muted-foreground text-sm">
 						Amount
 					</Label>
-					<div className="flex items-center gap-1">
+					<div className="flex w-full max-w-md items-center gap-1">
 						<span className="text-muted-foreground text-4xl font-light">₹</span>
 						<input
 							id="expense-amount"
@@ -142,7 +143,7 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 								setAmount(e.target.value);
 								if (errors.amount) setErrors((p) => ({ ...p, amount: "" }));
 							}}
-							className="w-48 border-none bg-transparent text-center text-5xl font-semibold outline-none"
+							className="w-full min-w-0 border-none bg-transparent text-center text-2xl font-semibold tabular-nums outline-none min-[400px]:text-3xl sm:text-5xl"
 						/>
 					</div>
 					{errors.amount && <p className="text-destructive mt-1 text-xs">{errors.amount}</p>}
@@ -173,6 +174,7 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 							<button
 								key={cat.value}
 								onClick={() => setCategory(cat.value as Category)}
+								aria-pressed={category === cat.value}
 								className={`flex flex-col items-center gap-1 rounded-xl border p-3 transition-colors ${
 									category === cat.value ? "border-primary bg-primary/10" : "border-border bg-card"
 								}`}
@@ -186,8 +188,13 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 
 				{/* Date */}
 				<div className="flex flex-col gap-1.5">
-					<Label>Date & Time</Label>
-					<Input type="datetime-local" value={expenseDate} onChange={(e) => setExpenseDate(e.target.value)} />
+					<Label htmlFor="expense-date">Date & Time</Label>
+					<Input
+						id="expense-date"
+						type="datetime-local"
+						value={expenseDate}
+						onChange={(e) => setExpenseDate(e.target.value)}
+					/>
 				</div>
 
 				{/* Paid by */}
@@ -198,7 +205,8 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 							<button
 								key={m.id}
 								onClick={() => setPaidBy(m.id)}
-								className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors ${
+								aria-pressed={paidBy === m.id}
+								className={`flex min-h-11 max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors ${
 									paidBy === m.id ? "border-primary bg-primary/10" : "border-border"
 								}`}
 							>
@@ -206,7 +214,7 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 									<AvatarImage src={m.image ?? ""} />
 									<AvatarFallback className="text-xs">{m.name?.charAt(0)}</AvatarFallback>
 								</Avatar>
-								{m.id === currentUserId ? "You" : m.name}
+								<span className="truncate">{m.id === currentUserId ? "You" : m.name}</span>
 							</button>
 						))}
 					</div>
@@ -223,7 +231,8 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 									setSplitType(type);
 									if (errors.splits) setErrors((p) => ({ ...p, splits: "" }));
 								}}
-								className={`flex-1 py-2 text-sm font-medium capitalize transition-colors ${
+								aria-pressed={splitType === type}
+								className={`min-h-11 flex-1 py-2 text-sm font-medium capitalize transition-colors ${
 									splitType === type ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"
 								}`}
 							>
@@ -246,7 +255,7 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 										toggleMember(m.id);
 										if (errors.members) setErrors((p) => ({ ...p, members: "" }));
 									}}
-									className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
+									className={`flex h-11 w-11 shrink-0 items-center justify-center rounded border-2 transition-colors ${
 										includedMembers.includes(m.id) ? "bg-primary border-primary" : "border-muted-foreground"
 									}`}
 								>
@@ -282,7 +291,7 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 												setPercentages((p) => ({ ...p, [m.id]: e.target.value }));
 												if (errors.splits) setErrors((p) => ({ ...p, splits: "" }));
 											}}
-											className="border-border w-16 border-b bg-transparent text-right text-sm outline-none"
+											className="border-border min-h-11 w-16 border-b bg-transparent text-right text-sm outline-none"
 										/>
 										<span className="text-muted-foreground text-sm">%</span>
 									</div>
@@ -301,7 +310,7 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 												setExactAmounts((p) => ({ ...p, [m.id]: e.target.value }));
 												if (errors.splits) setErrors((p) => ({ ...p, splits: "" }));
 											}}
-											className="border-border w-20 border-b bg-transparent text-right text-sm outline-none"
+											className="border-border min-h-11 w-20 border-b bg-transparent text-right text-sm outline-none"
 										/>
 									</div>
 								)}
@@ -326,7 +335,7 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 			</div>
 
 			{/* Footer */}
-			<div className="border-border bg-background absolute right-0 bottom-15 left-0 mx-auto max-w-md border-t px-4 py-4">
+			<div className="border-border bg-background border-t px-4 py-4">
 				<Button onClick={handleSubmit} disabled={loading} className="w-full" size="lg">
 					{loading ? "Adding..." : "Add Expense"}
 				</Button>

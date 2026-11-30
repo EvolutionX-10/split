@@ -34,10 +34,10 @@ export default async function GroupLayout({ children, params }: Props) {
 	if (!membership) notFound();
 
 	return (
-		<div className="flex h-full flex-col">
+		<div className="flex min-w-0 flex-col">
 			<GroupHeader group={group} isOwner={membership.role === "owner"} />
 			<GroupTabs groupId={id} />
-			<div className="flex-1 overflow-y-auto">
+			<div className="min-w-0">
 				<Suspense>{children}</Suspense>
 			</div>
 		</div>

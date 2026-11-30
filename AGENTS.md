@@ -82,8 +82,10 @@ Keep each PR focused and update completed roadmap items with actual validation e
 
 ## UI and accessibility
 
-- Preserve mobile use while implementing the responsive roadmap; remove the existing
-  desktop gate as part of a complete layout change, including public and fallback pages.
+- Preserve the responsive shell: bottom navigation below 640px, rail from 640px, and
+  sidebar from 1024px. Public and fallback pages must work at every width.
+- Keep responsive dialogs in one mounted Radix tree; use CSS for their sheet/dialog
+  layout so crossing a breakpoint preserves focus and draft state.
 - Test narrow phones, tablets, desktop, keyboard navigation, zoom, long content, empty
   states, pending/error states, and reduced motion for affected flows.
 - Use semantic landmarks, associated form labels, names for icon buttons, visible focus,

@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import BottomNav from "@/components/bottom-nav";
+import WorkspaceNav from "@/components/workspace-nav";
 import { Suspense } from "react";
 import { getUnreadCountCache } from "@/lib/cache/groups";
 import OfflineProvider from "@/components/offline-provider";
@@ -14,11 +14,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
 	return (
 		<OfflineProvider key={session.user.id} ownerId={session.user.id}>
-			<div className="relative mx-auto flex h-dvh max-w-md flex-col">
-				<main className="flex-1 overflow-y-auto pb-16">
+			<div className="mx-auto min-h-dvh w-full max-w-[1680px] sm:pl-20 lg:pl-60">
+				<main
+					id="main-content"
+					tabIndex={-1}
+					className="min-w-0 px-0 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none sm:px-4 sm:pb-8 lg:px-8 lg:pt-10"
+				>
 					<Suspense fallback={<FunkyLoader />}>{children}</Suspense>
 				</main>
-				<BottomNav unreadCount={unreadCount} />
+				<WorkspaceNav unreadCount={unreadCount} />
 			</div>
 		</OfflineProvider>
 	);

@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/responsive-dialog";
 import { createGroup } from "@/lib/actions/groups";
 
 const ACCENT_COLORS = [
@@ -47,7 +47,7 @@ export default function CreateGroupDrawer() {
 	return (
 		<Drawer open={open} onOpenChange={setOpen}>
 			<DrawerTrigger asChild>
-				<Button size="sm">
+				<Button size="sm" className="min-h-11">
 					<Plus className="h-4 w-4" />
 					New
 				</Button>
@@ -57,7 +57,13 @@ export default function CreateGroupDrawer() {
 					<DrawerTitle>Create a group</DrawerTitle>
 				</DrawerHeader>
 
-				<div className="flex flex-col gap-5">
+				<form
+					onSubmit={(event) => {
+						event.preventDefault();
+						void handleSubmit();
+					}}
+					className="flex flex-col gap-5"
+				>
 					{/* Preview */}
 					<div className="flex justify-center">
 						<div
@@ -101,25 +107,30 @@ export default function CreateGroupDrawer() {
 							{ACCENT_COLORS.map((color) => (
 								<button
 									key={color}
+									aria-label={`Use ${color} accent`}
+									aria-pressed={accentColor === color}
 									type="button"
 									onClick={() => setAccentColor(color)}
-									className="h-8 w-8 rounded-full transition-transform active:scale-90"
+									className="h-11 w-11 rounded-full transition-transform active:scale-90"
 									style={{
 										backgroundColor: color,
-										outline: accentColor === color ? `3px solid ${color}` : "none",
-										outlineOffset: "2px",
+										boxShadow: accentColor === color ? `0 0 0 2px var(--popover), 0 0 0 4px ${color}` : undefined,
 									}}
 								/>
 							))}
 						</div>
 					</div>
 
-					{error && <p className="text-destructive text-sm">{error}</p>}
+					{error && (
+						<p role="alert" className="text-destructive text-sm">
+							{error}
+						</p>
+					)}
 
-					<Button onClick={handleSubmit} disabled={loading} className="mt-2 w-full">
+					<Button type="submit" disabled={loading} className="mt-2 w-full">
 						{loading ? "Creating..." : "Create group"}
 					</Button>
-				</div>
+				</form>
 			</DrawerContent>
 		</Drawer>
 	);

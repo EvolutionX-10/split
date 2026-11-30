@@ -2,9 +2,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function GroupLoading() {
 	return (
-		<div className="flex flex-col gap-6 px-4 py-4 pb-24">
+		<div className="grid grid-cols-1 gap-6 px-4 py-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
 			{/* Balances */}
-			<div className="flex flex-col gap-2">
+			<div className="flex flex-col gap-2 xl:col-start-2 xl:row-start-1">
 				<Skeleton className="h-3 w-20" />
 				<div className="flex flex-col gap-2">
 					{[1, 2].map((i) => (
@@ -21,7 +21,7 @@ export default function GroupLoading() {
 			</div>
 
 			{/* Expenses */}
-			<div className="flex flex-col gap-2">
+			<div className="flex flex-col gap-2 xl:col-start-1 xl:row-start-1">
 				<Skeleton className="h-3 w-20" />
 				<div className="flex flex-col gap-2">
 					{[1, 2, 3].map((i) => (

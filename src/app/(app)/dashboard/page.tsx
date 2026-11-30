@@ -9,14 +9,17 @@ export default async function DashboardPage() {
 	return (
 		<div className="flex flex-col px-4 pb-6">
 			<div className="mb-6 flex items-center justify-between">
-				<h1 className="text-xl font-semibold">Your Groups</h1>
+				<div>
+					<p className="mb-1 text-xs font-medium tracking-widest text-indigo-400 uppercase">Your workspace</p>
+					<h1 className="text-2xl font-semibold sm:text-3xl">Your Groups</h1>
+				</div>
 				{groups.length > 0 && <CreateGroupDrawer />}
 			</div>
 
 			{groups.length === 0 ? (
 				<EmptyState />
 			) : (
-				<div className="flex flex-col gap-3">
+				<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 					{groups.map((group) => (
 						<GroupCard key={group.id} group={group} />
 					))}

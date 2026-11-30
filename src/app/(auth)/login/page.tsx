@@ -3,7 +3,7 @@ import GoogleIcon from "@/components/icons/google";
 
 export default async function LoginPage() {
 	return (
-		<main className="flex min-h-screen items-center justify-center px-6">
+		<main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center px-6">
 			<div className="border-border w-full max-w-sm rounded-2xl border p-8 shadow-sm">
 				<h1 className="text-center text-2xl font-semibold">Sign in</h1>
 

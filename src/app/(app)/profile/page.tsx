@@ -8,7 +8,7 @@ export default async function ProfilePage() {
 	const user = session!.user!;
 
 	return (
-		<div className="flex flex-col px-6 pb-6">
+		<div className="mx-auto flex max-w-2xl flex-col px-6 pb-6">
 			<h1 className="mb-8 text-xl font-semibold">Profile</h1>
 
 			<div className="flex items-center gap-4">
@@ -16,7 +16,7 @@ export default async function ProfilePage() {
 					<AvatarImage src={user.image ?? ""} alt={user.name ?? "User"} />
 					<AvatarFallback className="bg-indigo-600 text-lg">{user.name?.charAt(0) ?? "U"}</AvatarFallback>
 				</Avatar>
-				<div>
+				<div className="min-w-0 break-words">
 					<p className="font-medium">{user.name}</p>
 					<p className="text-muted-foreground text-sm">{user.email}</p>
 				</div>

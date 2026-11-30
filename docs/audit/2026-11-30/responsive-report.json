@@ -1,0 +1,516 @@
+{
+	"date": "2026-11-30",
+	"timezone": "Asia/Kolkata",
+	"baseRevision": "bc5aad4d32934540e2c6b3589cae0e33c67ba999",
+	"branch": "feat/responsive-workspace",
+	"environment": {
+		"mode": "production Next.js 16.2.9",
+		"browser": "Chromium 156.0.8078.79",
+		"axeCore": "4.14.1",
+		"runtime": "Bun 1.3.14 / Node 24.22.3",
+		"database": "Disposable local Postgres 17; normal database session fixtures; no production auth bypass"
+	},
+	"fixtures": {
+		"groupCounts": [0, 1, 50],
+		"membersInLargeGroup": 51,
+		"maximumIndividualExpense": "99999999.99 INR",
+		"content": [
+			"Long unbroken group/member/expense/notification text",
+			"Large amounts",
+			"Empty groups and notifications",
+			"Saved-change banners",
+			"Reduced viewport height: 400px"
+		]
+	},
+	"checks": {
+		"existingRegressionSuite": {
+			"passed": 121,
+			"failed": 0,
+			"expectCalls": 144399
+		},
+		"typecheck": "passed",
+		"productionBuild": "passed",
+		"frozenLockfileInstall": "passed",
+		"formatting": "passed",
+		"gitDiffCheck": "passed"
+	},
+	"layoutSweep": {
+		"cases": 218,
+		"widths": [320, 390, 399, 400, 401, 639, 640, 641, 767, 768, 1023, 1024, 1025, 1279, 1280, 1440],
+		"routes": [
+			"/",
+			"/dashboard",
+			"/expenses/new?groupId=10000000-0000-4000-8000-000000000000",
+			"/groups/10000000-0000-4000-8000-000000000000",
+			"/groups/10000000-0000-4000-8000-000000000000/analytics",
+			"/groups/10000000-0000-4000-8000-000000000000/members",
+			"/groups/10000000-0000-4000-8000-000000000000/transactions",
+			"/invite/responsive-invite-0",
+			"/login",
+			"/notifications",
+			"/profile",
+			"/sync",
+			"/~offline"
+		],
+		"horizontalOverflowCases": 0,
+		"mainLandmarkCount": 1,
+		"desktopGatePresent": false,
+		"note": "Complete sweep followed by targeted final rechecks after contrast, axis-label, and footer refinements."
+	},
+	"workflows": [
+		"Dashboard empty, one-group, and 50-group fixtures render",
+		"Keyboard opening, focus trap, Escape, trigger focus, and draft preservation across dialog breakpoints",
+		"Invalid group form announces its error",
+		"Invite dialog has named copy controls and recoverable clipboard errors",
+		"Payment dialog preserves fields at reduced height and records one partial payment",
+		"Desktop expense submission reconciles saved shares",
+		"Offline save fits a 320px viewport with reduced height and sync banner",
+		"Saved offline expense replays once on reconnect",
+		"Chart data tables expose category, member, and balance values",
+		"Skip link, current-page navigation, and reduced motion",
+		"Production service worker reload shows only public fallback"
+	],
+	"accessibility": {
+		"pageScans": 20,
+		"interactiveScans": 5,
+		"tags": ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
+		"unresolvedViolations": [],
+		"mobilePages": [
+			{
+				"path": "/",
+				"violations": []
+			},
+			{
+				"path": "/login",
+				"violations": []
+			},
+			{
+				"path": "/invite/responsive-invite-0",
+				"violations": []
+			},
+			{
+				"path": "/dashboard",
+				"violations": []
+			},
+			{
+				"path": "/groups/10000000-0000-4000-8000-000000000000",
+				"violations": []
+			},
+			{
+				"path": "/groups/10000000-0000-4000-8000-000000000000/analytics",
+				"violations": []
+			},
+			{
+				"path": "/expenses/new?groupId=10000000-0000-4000-8000-000000000000",
+				"violations": []
+			},
+			{
+				"path": "/notifications",
+				"violations": []
+			},
+			{
+				"path": "/profile",
+				"violations": []
+			},
+			{
+				"path": "/sync",
+				"violations": []
+			}
+		],
+		"desktopPages": [
+			{
+				"path": "/",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/login",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/invite/responsive-invite-0",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/dashboard",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/groups/10000000-0000-4000-8000-000000000000",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/groups/10000000-0000-4000-8000-000000000000/analytics",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/expenses/new?groupId=10000000-0000-4000-8000-000000000000",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/notifications",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/profile",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"path": "/sync",
+				"width": 1440,
+				"violations": []
+			}
+		],
+		"interactiveStates": [
+			{
+				"name": "Create-group dialog",
+				"violations": []
+			},
+			{
+				"name": "Invite dialog",
+				"violations": []
+			},
+			{
+				"name": "Payment dialog",
+				"violations": []
+			},
+			{
+				"name": "Expanded chart data",
+				"violations": []
+			},
+			{
+				"name": "Final offline expense form",
+				"violations": []
+			}
+		]
+	},
+	"browserZoom": {
+		"method": "Chromium host zoom preferences with a 1280px outer window; verified innerWidth and devicePixelRatio. This is browser zoom, not only a device-scale simulation.",
+		"cases": [
+			{
+				"path": "/",
+				"zoom": 200,
+				"innerWidth": 640,
+				"outerWidth": 1280,
+				"devicePixelRatio": 2,
+				"overflow": false
+			},
+			{
+				"path": "/login",
+				"zoom": 200,
+				"innerWidth": 640,
+				"outerWidth": 1280,
+				"devicePixelRatio": 2,
+				"overflow": false
+			},
+			{
+				"path": "/dashboard",
+				"zoom": 200,
+				"innerWidth": 640,
+				"outerWidth": 1280,
+				"devicePixelRatio": 2,
+				"overflow": false
+			},
+			{
+				"path": "/groups/10000000-0000-4000-8000-000000000000",
+				"zoom": 200,
+				"innerWidth": 640,
+				"outerWidth": 1280,
+				"devicePixelRatio": 2,
+				"overflow": false
+			},
+			{
+				"path": "/groups/10000000-0000-4000-8000-000000000000/analytics",
+				"zoom": 200,
+				"innerWidth": 640,
+				"outerWidth": 1280,
+				"devicePixelRatio": 2,
+				"overflow": false
+			},
+			{
+				"path": "/expenses/new?groupId=10000000-0000-4000-8000-000000000000",
+				"zoom": 200,
+				"innerWidth": 640,
+				"outerWidth": 1280,
+				"devicePixelRatio": 2,
+				"overflow": false
+			},
+			{
+				"path": "create-group-dialog",
+				"zoom": 200,
+				"innerWidth": 640,
+				"outerWidth": 1280,
+				"devicePixelRatio": 2,
+				"overflow": false,
+				"bottom": 444.5,
+				"height": 468
+			},
+			{
+				"path": "/",
+				"zoom": 400,
+				"innerWidth": 320,
+				"outerWidth": 1280,
+				"devicePixelRatio": 4,
+				"overflow": false
+			},
+			{
+				"path": "/login",
+				"zoom": 400,
+				"innerWidth": 320,
+				"outerWidth": 1280,
+				"devicePixelRatio": 4,
+				"overflow": false
+			},
+			{
+				"path": "/dashboard",
+				"zoom": 400,
+				"innerWidth": 320,
+				"outerWidth": 1280,
+				"devicePixelRatio": 4,
+				"overflow": false
+			},
+			{
+				"path": "/groups/10000000-0000-4000-8000-000000000000",
+				"zoom": 400,
+				"innerWidth": 320,
+				"outerWidth": 1280,
+				"devicePixelRatio": 4,
+				"overflow": false
+			},
+			{
+				"path": "/groups/10000000-0000-4000-8000-000000000000/analytics",
+				"zoom": 400,
+				"innerWidth": 320,
+				"outerWidth": 1280,
+				"devicePixelRatio": 4,
+				"overflow": false
+			},
+			{
+				"path": "/expenses/new?groupId=10000000-0000-4000-8000-000000000000",
+				"zoom": 400,
+				"innerWidth": 320,
+				"outerWidth": 1280,
+				"devicePixelRatio": 4,
+				"overflow": false
+			},
+			{
+				"path": "create-group-dialog",
+				"zoom": 400,
+				"innerWidth": 320,
+				"outerWidth": 1280,
+				"devicePixelRatio": 4,
+				"overflow": false,
+				"bottom": 234.25,
+				"height": 234
+			}
+		]
+	},
+	"finalChangeRechecks": {
+		"formLayoutCases": 33,
+		"formLayouts": [
+			{
+				"width": 320,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 320,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 320,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 390,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 390,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 390,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 399,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 399,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 399,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 400,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 400,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 400,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 401,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 401,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 401,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 639,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 639,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 639,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 640,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 640,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 640,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 768,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 768,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 768,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 1024,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 1024,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 1024,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 1280,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 1280,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 1280,
+				"type": "Exact",
+				"overflow": false
+			},
+			{
+				"width": 1440,
+				"type": "Equal",
+				"overflow": false
+			},
+			{
+				"width": 1440,
+				"type": "Percentage",
+				"overflow": false
+			},
+			{
+				"width": 1440,
+				"type": "Exact",
+				"overflow": false
+			}
+		],
+		"focusedSubmitClearOfNavigation": true,
+		"offlineSaveAndReplayOnce": true,
+		"desktopScansPassed": 10,
+		"chartAxes": "Compact INR ticks visually reviewed at 1440px; exact data remains in tables."
+	},
+	"issuesFoundAndFixed": [
+		"Long invitation/member/notification text caused narrow-screen overflow",
+		"Debt labels and desktop sidebar footer needed stronger contrast",
+		"Sticky submit footer obscured member controls; submit now stays in document flow",
+		"Large chart axis labels clipped; compact INR ticks preserve readable axes"
+	],
+	"uncaughtPageErrors": [],
+	"screenshots": [
+		"landing-mobile.png",
+		"landing-desktop.png",
+		"group-mobile.png",
+		"group-desktop.png",
+		"dialog-mobile.png",
+		"dialog-desktop.png",
+		"analytics-desktop.png"
+	],
+	"limits": [
+		"Local Chromium automation and visual review; real iOS Safari/Android Chrome PWA behavior unverified",
+		"Reduced viewport height is not a physical virtual-keyboard test",
+		"Google OAuth not exercised; signed-in fixtures use standard database sessions",
+		"Manual screen-reader review not performed; automated scans are not a WCAG certification",
+		"No field Core Web Vitals or performance trace measurements",
+		"Browser audit scripts ran locally; not a committed browser CI suite",
+		"Analytics settlement/timezone correctness and complete account-scoped offline snapshots remain future work",
+		"No production data or database schema was changed"
+	]
+}

@@ -1,10 +1,17 @@
 # Split
 
-A mobile-only progressive web app for splitting expenses with friends. Built with Next.js 16, Drizzle ORM, and Supabase Postgres.
+A responsive progressive web app for splitting expenses with friends. Built with Next.js 16, Drizzle ORM, and Supabase Postgres.
 
 ![Split App](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript) ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38bdf8?style=flat-square&logo=tailwindcss) ![PWA](https://img.shields.io/badge/PWA-offline--ready-6366f1?style=flat-square)
 
 ## Features
+
+**Responsive workspace**
+
+- Mobile bottom navigation, a tablet rail from 640px, and a desktop sidebar from 1024px
+- Group-card grids, side-by-side expenses/balances on wide screens, and chart grids
+- One responsive dialog for creating groups, inviting friends, and recording payments; drafts survive resizing
+- Keyboard navigation, visible focus, enabled zoom, reduced motion, and chart data tables
 
 **Core**
 
@@ -173,6 +180,10 @@ Run `bun test tests/splits.test.ts` for calculation checks without a database, o
 `bun run benchmark:splits` for a local calculation-only p50/p95 report (2–100 people).
 The full suite includes seeded property checks, forced-write failures, concurrent joins,
 and migration tests in disposable schemas.
+
+Responsive UI validation and screenshots are recorded in
+[`docs/audit/2026-11-30/responsive-report.json`](docs/audit/2026-11-30/responsive-report.json).
+The report distinguishes Chromium checks from real-device, OAuth, and screen-reader coverage.
 
 ### Ledger preflight and membership migration
 
