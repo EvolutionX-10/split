@@ -323,6 +323,17 @@ src/
     constants.ts            Category icons, labels
 ```
 
+## Planned native apps and authentication
+
+The [native app proposal](docs/native-apps-plan.md) describes one repository containing
+Next.js web, Swift/SwiftUI iOS, and Kotlin/Jetpack Compose Android clients with a shared
+backend and API contracts. These native clients are planned; they are not implemented.
+
+The [authentication proposal](docs/authentication-plan.md) covers Google, optional
+password setup, and passkeys on the same existing account, including recovery and
+native sign-in. Current production authentication remains Google-only. The first step
+is an authority/domain/account-migration proof before adding or replacing login methods.
+
 ## License
 
 MIT

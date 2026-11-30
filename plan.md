@@ -443,3 +443,31 @@ have measured this app.
 [integers]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER
 [workers]: https://web.dev/articles/off-main-thread
 [vitals]: https://web.dev/articles/vitals
+
+## 8. Native clients and expanded authentication proposal
+
+Research added **30 November 2026** in response to the request for native iOS/Android
+alongside Next.js, plus optional passwords and passkeys for existing Google users.
+This is a planning decision point; the website has not been moved and native/auth
+implementation is not claimed complete.
+
+- [Native apps and monorepo plan](docs/native-apps-plan.md): Swift/SwiftUI on iOS,
+  Kotlin/Jetpack Compose on Android, and Next.js on web in one repository. Share API
+  contracts, backend services, brand tokens and financial fixtures; maintain platform
+  UIs and storage. Ship one real cross-platform vertical slice before promising parity.
+- [Authentication plan](docs/authentication-plan.md): keep Google, let an existing user
+  add a password and multiple passkeys to the same account, and preserve ledger/outbox
+  ownership. Compare a maintained self-hosted authority with managed OIDC through a
+  concrete proof phase; current Auth.js database sessions and experimental passkeys
+  make this more than a provider toggle.
+
+Start with A0/N0: verify the authority, stable login/RP domains, account migration,
+Google/password/passkey recovery, native PKCE and direct-passkey capability, API principal,
+and golden money/date fixtures. Next extract the backend service/API boundary, perform
+an isolated monorepo move, and build Swift/Kotlin vertical slices. Native outboxes,
+authorized snapshots/change feeds, release signing and store/account lifecycle work
+follow their explicit gates. Web feature delivery can continue alongside the proof.
+
+The proposals include primary sources, constraints, relative effort and acceptance tests.
+No identity provider, email sender, native project, secret, signing account, migration or
+store release has been provisioned. Native performance must be measured on devices.
