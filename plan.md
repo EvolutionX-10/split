@@ -150,7 +150,44 @@ behavior. Real-device and manual screen-reader checks, field performance measure
 and analytics/timezone correctness remain open. Offline reloads still show a public
 fallback; this PR does not add account snapshots.
 
-**Still open:** analytics/timezone improvements, complete scoped
+### Outstanding analytics and explicit date semantics — 30 November 2026
+
+- [x] **P1-B:** An indexed pure reducer computes outstanding debt from authoritative
+      active shares and payments, carrying the opening balance into every reporting
+      period. Payment-only and empty periods retain a chart; partial/excess payments
+      preserve signed balances. Spending and payments have separate meanings.
+- [x] Use integer paise for summaries, chart/table values, and card balance arithmetic.
+      This also removes phantom ₹0.00 cards after crossed expenses and a payment.
+      Read expenses/shares/payments in one read-only repeatable-read snapshot, recheck
+      live membership before cached reads, and include the reporting day in cache keys.
+- [x] **P1-D:** Device-local expense input preserves the untouched current instant,
+      including milliseconds and the later occurrence of a repeated DST hour. Edited
+      skipped clock times are rejected; edited repeated times choose the earlier one.
+      The server accepts Date/offset-bearing ISO instants and rejects ambiguous strings.
+- [x] Use Asia/Kolkata for ledger display, notifications, report days, and calendar-period
+      boundaries. Show the zone, opening/latest balances, exact paise, and accessible
+      tables. Retain future-dated expenses with a notice; label the legacy settled-share
+      limitation and retain former payers in spending totals.
+
+Validation: **153 tests passed**, including 100 seeded multi-member ledger fixtures,
+conservation, maximum amounts, concurrent writes/consistent snapshots, authorization,
+SQL totals above individual-expense bounds, and Kolkata/New York DST cases. Type checking,
+frozen-lockfile install, and the production build passed. Production Chromium checks,
+source research, screenshots, and calculation benchmarks are recorded in the
+[analytics report](docs/audit/2026-11-30/analytics-report.json).
+
+The calculation benchmark compares the old nested lookup with the new reducer at
+100/1,000/10,000 expenses and 2/10/50-member fixtures. The old calculation omits payments
+and opening balances; the new reducer also computes summaries. Timings exclude database,
+transport, and rendering, and host load is not controlled. The reducer runs on the server;
+no client worker is added. Query pagination/SQL aggregation, route bundle/performance
+traces, field metrics, and real-device checks remain separate work.
+
+No database migration, dependency, historical timestamp correction, or ledger rewrite
+is included. Existing legacy settled flags retain their current effect, with an explicit
+notice that earlier flag-change timing is not reconstructed.
+
+**Still open:** daily-use features, broader performance measurement, complete scoped
 offline snapshots, and the feature backlog. The audit below describes the original
 revision; the progress sections above record subsequent fixes.
 

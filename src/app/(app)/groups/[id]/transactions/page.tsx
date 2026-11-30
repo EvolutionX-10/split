@@ -1,3 +1,4 @@
+import { formatReportDate } from "@/lib/dates";
 import { getGroupTransactionsAction } from "@/lib/actions/groups";
 import { notFound } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -32,13 +33,13 @@ export default async function TransactionsPage({ params }: Props) {
 				{timeline.map((item, index) => {
 					const isMe = item.actorId === currentUserId;
 					const actorLabel = isMe ? "You" : item.actorName;
-					const date = new Intl.DateTimeFormat("en-IN", {
+					const date = formatReportDate(new Date(item.date), {
 						day: "numeric",
 						month: "short",
 						year: "numeric",
 						hour: "2-digit",
 						minute: "2-digit",
-					}).format(new Date(item.date));
+					});
 
 					return (
 						<div key={item.id} className="relative flex gap-3 pb-6">

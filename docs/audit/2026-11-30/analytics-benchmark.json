@@ -1,0 +1,136 @@
+{
+	"runtime": "Bun 1.3.14",
+	"cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+	"warmup": 2,
+	"samples": 9,
+	"scope": "Calculation only; p95 is the maximum of nine local samples, not field performance or a CI gate. Legacy excludes settlements/opening balances; new reducer computes summaries and outstanding history. Excludes DB, transport and rendering.",
+	"checksum": 1054879200,
+	"results": [
+		{
+			"expenses": 100,
+			"members": 2,
+			"splits": 200,
+			"payments": 10,
+			"implementation": "legacy nested lookup",
+			"p50_ms": 0.16182799999999986,
+			"p95_ms": 0.48888499999999624
+		},
+		{
+			"expenses": 100,
+			"members": 2,
+			"splits": 200,
+			"payments": 10,
+			"implementation": "indexed outstanding reducer",
+			"p50_ms": 1.2003790000000123,
+			"p95_ms": 12.777967000000004
+		},
+		{
+			"expenses": 100,
+			"members": 10,
+			"splits": 1000,
+			"payments": 10,
+			"implementation": "legacy nested lookup",
+			"p50_ms": 0.4033439999999757,
+			"p95_ms": 16.26620299999999
+		},
+		{
+			"expenses": 100,
+			"members": 10,
+			"splits": 1000,
+			"payments": 10,
+			"implementation": "indexed outstanding reducer",
+			"p50_ms": 1.0703070000000139,
+			"p95_ms": 5.808339999999987
+		},
+		{
+			"expenses": 100,
+			"members": 50,
+			"splits": 5000,
+			"payments": 10,
+			"implementation": "legacy nested lookup",
+			"p50_ms": 1.1411510000000078,
+			"p95_ms": 2.8415620000000104
+		},
+		{
+			"expenses": 100,
+			"members": 50,
+			"splits": 5000,
+			"payments": 10,
+			"implementation": "indexed outstanding reducer",
+			"p50_ms": 4.306643000000008,
+			"p95_ms": 7.197552000000002
+		},
+		{
+			"expenses": 1000,
+			"members": 2,
+			"splits": 2000,
+			"payments": 100,
+			"implementation": "legacy nested lookup",
+			"p50_ms": 9.279803000000015,
+			"p95_ms": 21.775306999999998
+		},
+		{
+			"expenses": 1000,
+			"members": 2,
+			"splits": 2000,
+			"payments": 100,
+			"implementation": "indexed outstanding reducer",
+			"p50_ms": 11.362193999999988,
+			"p95_ms": 14.07716099999999
+		},
+		{
+			"expenses": 1000,
+			"members": 10,
+			"splits": 10000,
+			"payments": 100,
+			"implementation": "legacy nested lookup",
+			"p50_ms": 44.925201000000015,
+			"p95_ms": 124.10158200000001
+		},
+		{
+			"expenses": 1000,
+			"members": 10,
+			"splits": 10000,
+			"payments": 100,
+			"implementation": "indexed outstanding reducer",
+			"p50_ms": 12.238239000000021,
+			"p95_ms": 14.576822999999877
+		},
+		{
+			"expenses": 1000,
+			"members": 50,
+			"splits": 50000,
+			"payments": 100,
+			"implementation": "legacy nested lookup",
+			"p50_ms": 171.20568900000035,
+			"p95_ms": 211.74703499999987
+		},
+		{
+			"expenses": 1000,
+			"members": 50,
+			"splits": 50000,
+			"payments": 100,
+			"implementation": "indexed outstanding reducer",
+			"p50_ms": 35.06052700000009,
+			"p95_ms": 40.686971000000085
+		},
+		{
+			"expenses": 10000,
+			"members": 10,
+			"splits": 100000,
+			"payments": 1000,
+			"implementation": "legacy nested lookup",
+			"p50_ms": 2839.6699530000005,
+			"p95_ms": 2985.4043390000043
+		},
+		{
+			"expenses": 10000,
+			"members": 10,
+			"splits": 100000,
+			"payments": 1000,
+			"implementation": "indexed outstanding reducer",
+			"p50_ms": 69.10277599999972,
+			"p95_ms": 76.75617300000158
+		}
+	]
+}

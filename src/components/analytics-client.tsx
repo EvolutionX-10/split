@@ -4,18 +4,11 @@ import { useRouter } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Line, LineChart, Cell, Pie, PieChart } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { CATEGORY_ICONS, CATEGORIES } from "@/lib/constants";
-import { type Period } from "@/lib/cache/groups";
+import type { Period, GroupAnalytics } from "@/lib/ledger/analytics";
+import { formatMoney } from "@/lib/ledger/money";
+import { formatReportDay } from "@/lib/dates";
 
-type Props = {
-	groupId: string;
-	period: Period;
-	data: {
-		summary: { totalSpent: number; youPaid: number; yourShare: number };
-		byCategory: { category: string; amount: number }[];
-		byMember: { name: string; amount: number }[];
-		balanceOverTime: { date: string; balance: number }[];
-	};
-};
+type Props = { groupId: string; period: Period; data: GroupAnalytics };
 
 const PERIODS: { label: string; value: Period }[] = [
 	{ label: "Week", value: "week" },
@@ -35,15 +28,15 @@ const axisAmountFormatter = new Intl.NumberFormat("en-IN", {
 const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 const categoryChartConfig = {
-	amount: { label: "Amount" },
+	amountMinor: { label: "Amount" },
 } satisfies ChartConfig;
 
 const memberChartConfig = {
-	amount: { label: "Paid" },
+	amountMinor: { label: "Paid" },
 } satisfies ChartConfig;
 
 const balanceChartConfig = {
-	balance: { label: "Net Balance", color: "var(--chart-1)" },
+	balanceMinor: { label: "Outstanding balance", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
 export default function AnalyticsClient({ data, groupId, period }: Props) {
@@ -73,16 +66,22 @@ export default function AnalyticsClient({ data, groupId, period }: Props) {
 				))}
 			</div>
 
+			<p className="text-muted-foreground text-sm xl:col-span-2">
+				From {formatReportDay(data.range.start)} · Dates and report days use {data.range.timeZone}. Spending totals
+				cover this period; the outstanding balance includes earlier debt.
+				{data.range.hasFutureEntries &&
+					" Includes future-dated records through " + formatReportDay(data.range.end) + "."}
+			</p>
 			{/* Summary cards */}
 			<div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-3 xl:col-span-2">
 				{[
-					{ label: "Total Spent", value: summary.totalSpent },
-					{ label: "You Paid", value: summary.youPaid },
-					{ label: "Your Share", value: summary.yourShare },
+					{ label: "Total Spent", value: summary.totalSpentMinor },
+					{ label: "You Paid", value: summary.youPaidMinor },
+					{ label: "Your Share", value: summary.yourShareMinor },
 				].map((s) => (
 					<div key={s.label} className="border-border bg-card flex flex-col gap-1 rounded-xl border px-3 py-3">
 						<p className="text-muted-foreground text-xs">{s.label}</p>
-						<p className="text-base font-semibold break-all tabular-nums">₹{s.value.toFixed(0)}</p>
+						<p className="text-base font-semibold break-all tabular-nums">₹{formatMoney(s.value)}</p>
 					</div>
 				))}
 			</div>
@@ -102,7 +101,7 @@ export default function AnalyticsClient({ data, groupId, period }: Props) {
 								<Pie
 									isAnimationActive={false}
 									data={byCategory}
-									dataKey="amount"
+									dataKey="amountMinor"
 									nameKey="category"
 									cx="50%"
 									cy="50%"
@@ -119,7 +118,7 @@ export default function AnalyticsClient({ data, groupId, period }: Props) {
 									content={
 										<ChartTooltipContent
 											formatter={(value, name) => [
-												`₹${Number(value).toFixed(2)} `,
+												`₹${formatMoney(Number(value))} `,
 												CATEGORIES.find((c) => c.value === name)?.label ?? name,
 											]}
 										/>
@@ -161,13 +160,13 @@ export default function AnalyticsClient({ data, groupId, period }: Props) {
 									tickLine={false}
 									axisLine={false}
 									tick={{ fill: "var(--muted-foreground)" }}
-									tickFormatter={(v) => axisAmountFormatter.format(Number(v))}
+									tickFormatter={(v) => axisAmountFormatter.format(Number(v) / 100)}
 									width={64}
 								/>
 								<ChartTooltip
-									content={<ChartTooltipContent formatter={(v) => [`₹${Number(v).toFixed(2)} `, "Paid"]} />}
+									content={<ChartTooltipContent formatter={(v) => [`₹${formatMoney(Number(v))} `, "Paid"]} />}
 								/>
-								<Bar isAnimationActive={false} dataKey="amount" radius={6}>
+								<Bar isAnimationActive={false} dataKey="amountMinor" radius={6}>
 									{byMember.map((_, i) => (
 										<Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
 									))}
@@ -175,56 +174,72 @@ export default function AnalyticsClient({ data, groupId, period }: Props) {
 							</BarChart>
 						</ChartContainer>
 					</div>
-
-					{/* Balance over time — line chart */}
-					{balanceOverTime.length > 1 && (
-						<div className="bg-card min-w-0 rounded-2xl border p-4">
-							<p className="text-sm font-medium">Your Balance Over Time</p>
-							<ChartContainer config={balanceChartConfig} className="h-64 w-full">
-								<LineChart data={balanceOverTime} accessibilityLayer>
-									<CartesianGrid vertical={false} />
-									<XAxis
-										dataKey="date"
-										tick={{ fill: "var(--muted-foreground)" }}
-										tickLine={false}
-										axisLine={false}
-										tickMargin={8}
-										tickFormatter={(v) => new Date(v).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-									/>
-									<YAxis
-										tickLine={false}
-										axisLine={false}
-										tick={{ fill: "var(--muted-foreground)" }}
-										tickFormatter={(v) => axisAmountFormatter.format(Number(v))}
-										width={64}
-									/>
-									<ChartTooltip
-										content={
-											<ChartTooltipContent
-												formatter={(v) => [
-													<span className={Number(v) >= 0 ? "text-emerald-400" : "text-rose-400"}>
-														{Number(v) >= 0 ? "+" : ""} ₹{Number(v).toFixed(2)}
-													</span>,
-													"Net Balance",
-												]}
-											/>
-										}
-									/>
-									<Line
-										isAnimationActive={false}
-										type="monotone"
-										dataKey="balance"
-										stroke="var(--color-balance)"
-										strokeWidth={2}
-										dot={false}
-									/>
-								</LineChart>
-							</ChartContainer>
-							<p className="text-muted-foreground text-xs">Positive = you're owed · Negative = you owe</p>
-						</div>
-					)}
 				</>
 			)}
+
+			<section aria-label="Outstanding balance" className="bg-card min-w-0 rounded-2xl border p-4 xl:col-span-2">
+				<h2 className="text-sm font-medium">Outstanding balance over time</h2>
+				{data.hasLegacySettledShares && (
+					<p className="text-muted-foreground mt-2 text-sm">
+						Older settled shares are excluded, matching current balances. Their earlier settlement timing is not
+						reconstructed here.
+					</p>
+				)}
+				<div className="my-4 grid gap-4 sm:grid-cols-2">
+					<div>
+						<p className="text-muted-foreground text-xs">Opening balance before {formatReportDay(data.range.start)}</p>
+						<output aria-label="Opening balance" className="block text-lg font-semibold tabular-nums">
+							₹{formatMoney(data.openingBalanceMinor)}
+						</output>
+					</div>
+					<div>
+						<p className="text-muted-foreground text-xs">Latest recorded balance</p>
+						<output aria-label="Latest recorded balance" className="block text-lg font-semibold tabular-nums">
+							₹{formatMoney(data.outstandingMinor)}
+						</output>
+					</div>
+				</div>
+				<ChartContainer config={balanceChartConfig} className="h-64 w-full">
+					<LineChart data={balanceOverTime} accessibilityLayer>
+						<CartesianGrid vertical={false} />
+						<XAxis
+							dataKey="date"
+							tick={{ fill: "var(--muted-foreground)" }}
+							tickLine={false}
+							axisLine={false}
+							tickMargin={8}
+							tickFormatter={formatReportDay}
+						/>
+						<YAxis
+							tickLine={false}
+							axisLine={false}
+							tick={{ fill: "var(--muted-foreground)" }}
+							tickFormatter={(v) => axisAmountFormatter.format(Number(v) / 100)}
+							width={64}
+						/>
+						<ChartTooltip
+							content={
+								<ChartTooltipContent
+									labelFormatter={(label) => formatReportDay(String(label))}
+									formatter={(v) => [`₹${formatMoney(Number(v))} `, "Outstanding balance"]}
+								/>
+							}
+						/>
+						<Line
+							isAnimationActive={false}
+							type="stepAfter"
+							dataKey="balanceMinor"
+							stroke="var(--color-balanceMinor)"
+							strokeWidth={2}
+							dot={false}
+						/>
+					</LineChart>
+				</ChartContainer>
+				<p className="text-muted-foreground mt-3 text-xs">
+					Positive = you're owed · Negative = you owe. Includes expenses and payments, with prior debt carried forward.
+					Points show closing balances on recorded days.
+				</p>
+			</section>
 
 			<details className="bg-card min-w-0 rounded-2xl border p-4 xl:col-span-2">
 				<summary className="cursor-pointer py-2 text-sm font-medium">View chart data</summary>
@@ -232,29 +247,32 @@ export default function AnalyticsClient({ data, groupId, period }: Props) {
 					{
 						title: "Spending by category",
 						rows: byCategory.map(
-							(c) => [CATEGORIES.find((cat) => cat.value === c.category)?.label ?? c.category, c.amount] as const,
+							(c) => [CATEGORIES.find((cat) => cat.value === c.category)?.label ?? c.category, c.amountMinor] as const,
 						),
 					},
-					{ title: "Who paid", rows: byMember.map((m) => [m.name, m.amount] as const) },
-					{ title: "Balance over time", rows: balanceOverTime.map((b) => [b.date, b.balance] as const) },
+					{ title: "Who paid", rows: byMember.map((m) => [m.name, m.amountMinor] as const) },
+					{
+						title: "Outstanding balance over time",
+						rows: balanceOverTime.map((b) => [formatReportDay(b.date), b.balanceMinor] as const),
+					},
 				].map(({ title, rows }) => (
 					<table key={title} className="mt-4 w-full table-fixed text-left text-sm">
 						<caption className="mb-2 text-left font-medium">{title}</caption>
 						<thead>
 							<tr>
-								<th scope="col">{title === "Balance over time" ? "Date" : "Name"}</th>
+								<th scope="col">{title === "Outstanding balance over time" ? "Date" : "Name"}</th>
 								<th scope="col" className="text-right">
 									Amount (INR)
 								</th>
 							</tr>
 						</thead>
 						<tbody>
-							{rows.map(([name, amount], i) => (
+							{rows.map(([name, amountMinor], i) => (
 								<tr key={i} className="border-t">
 									<th scope="row" className="py-2 pr-2 font-normal break-words">
 										{name}
 									</th>
-									<td className="text-right break-words tabular-nums">₹{amount.toFixed(2)}</td>
+									<td className="text-right break-words tabular-nums">₹{formatMoney(amountMinor)}</td>
 								</tr>
 							))}
 						</tbody>

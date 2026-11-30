@@ -1,7 +1,7 @@
 import { getGroupAnalyticsAction } from "@/lib/actions/groups";
 import { notFound } from "next/navigation";
 import AnalyticsClient from "@/components/analytics-client";
-import { type Period } from "@/lib/cache/groups";
+import { type Period } from "@/lib/ledger/analytics";
 
 type Props = {
 	params: Promise<{ id: string }>;

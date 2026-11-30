@@ -4,15 +4,11 @@ import { db } from "@/db";
 import { groups, groupMembers } from "@/db/schema/app";
 import { auth } from "@/auth";
 import { type InsertGroup, insertGroupSchema } from "@/db/validators";
-import {
-	getGroupAnalytics,
-	getGroupHome,
-	getGroupMembers,
-	getGroups,
-	getGroupTransactions,
-	type Period,
-} from "../cache/groups";
+import { getGroupAnalytics, getGroupHome, getGroupMembers, getGroups, getGroupTransactions } from "../cache/groups";
 import { updateTag } from "next/cache";
+import { PERIODS, type Period } from "@/lib/ledger/analytics";
+import { reportDay } from "@/lib/dates";
+import { requireGroupMembers } from "@/lib/server/group-access";
 
 export async function getUserGroupsAction() {
 	const session = await auth();
@@ -62,5 +58,7 @@ export async function createGroup(input: InsertGroup) {
 export async function getGroupAnalyticsAction(groupId: string, period: Period) {
 	const session = await auth();
 	if (!session?.user?.id) throw new Error("Unauthorized");
-	return getGroupAnalytics(groupId, session.user.id, period);
+	if (!PERIODS.includes(period)) throw new Error("Invalid reporting period");
+	await requireGroupMembers(groupId, [session.user.id]);
+	return getGroupAnalytics(groupId, session.user.id, period, reportDay(new Date()));
 }

@@ -9,6 +9,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import InviteSheet from "./invite-sheet";
+import { REPORT_TIME_ZONE } from "@/lib/dates";
 
 type Group = {
 	id: string;
@@ -46,6 +47,7 @@ export default function GroupHeader({ group, isOwner }: Props) {
 				<div className="min-w-0">
 					<h1 className="font-semibold break-words">{group.name}</h1>
 					{group.description && <p className="text-muted-foreground truncate text-xs">{group.description}</p>}
+					<p className="text-muted-foreground text-xs">Dates shown in {REPORT_TIME_ZONE}</p>
 				</div>
 			</div>
 

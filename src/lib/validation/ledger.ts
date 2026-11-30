@@ -35,7 +35,12 @@ export const addExpenseInputSchema = z
 			"other",
 		]),
 		splitType: z.enum(["equal", "percentage", "exact"]),
-		expenseDate: z.coerce.date(),
+		expenseDate: z
+			.union([z.date(), z.iso.datetime({ offset: true }).transform((value) => new Date(value))])
+			.refine(
+				(value) => value.getUTCFullYear() >= 1000 && value.getUTCFullYear() <= 9999,
+				"Choose a date between years 1000 and 9999",
+			),
 		paidBy: userIdSchema,
 		splits: z
 			.array(

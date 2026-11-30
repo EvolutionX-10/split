@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { CATEGORIES, type CATEGORY_ICONS } from "@/lib/constants";
 import { submitMutation } from "@/lib/offline/sync";
 import { calculateSplits, type SplitType } from "@/lib/ledger/splits";
 import { formatMoney } from "@/lib/ledger/money";
+import { localDateTime, parseLocalDateTime, REPORT_TIME_ZONE } from "@/lib/dates";
 import PendingMutations from "./pending-mutations";
 
 type Member = { id: string; name: string | null; image: string | null };
@@ -26,7 +27,15 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 	const [category, setCategory] = useState<Category>("other");
 	const [splitType, setSplitType] = useState<SplitType>("equal");
 	const [paidBy, setPaidBy] = useState(currentUserId);
-	const [expenseDate, setExpenseDate] = useState(() => new Date().toISOString().slice(0, 16));
+	const [expenseDate, setExpenseDate] = useState("");
+	const defaultInstant = useRef<Date | null>(null);
+	const [deviceZone, setDeviceZone] = useState("");
+	useEffect(() => {
+		const now = new Date();
+		defaultInstant.current = now;
+		setExpenseDate(localDateTime(now));
+		setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+	}, []);
 	const [includedMembers, setIncludedMembers] = useState<string[]>(members.map((m) => m.id));
 	const [exactAmounts, setExactAmounts] = useState<Record<string, string>>({});
 	const [percentages, setPercentages] = useState<Record<string, string>>({});
@@ -41,7 +50,9 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 		setCategory("other");
 		setSplitType("equal");
 		setPaidBy(currentUserId);
-		setExpenseDate(new Date().toISOString().slice(0, 16));
+		const now = new Date();
+		defaultInstant.current = now;
+		setExpenseDate(localDateTime(now));
 		setIncludedMembers(members.map((m) => m.id));
 		setExactAmounts({});
 		setPercentages({});
@@ -68,6 +79,8 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 
 		if (!allocation.ok) newErrors[allocation.field] = allocation.message;
 
+		if (!parseLocalDateTime(expenseDate, defaultInstant.current))
+			newErrors.date = "Choose a valid local date and time. A daylight-saving clock change may skip this time.";
 		if (!description.trim()) newErrors.description = "Required";
 
 		setErrors(newErrors);
@@ -88,7 +101,7 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 			category,
 			splitType,
 			paidBy,
-			expenseDate: new Date(expenseDate),
+			expenseDate: parseLocalDateTime(expenseDate, defaultInstant.current)!,
 			splits: draftSplits,
 		};
 
@@ -192,9 +205,25 @@ export default function AddExpenseForm({ group, members, currentUserId }: Props)
 					<Input
 						id="expense-date"
 						type="datetime-local"
+						step="1"
+						aria-describedby="expense-date-help"
+						aria-invalid={!!errors.date}
 						value={expenseDate}
-						onChange={(e) => setExpenseDate(e.target.value)}
+						onChange={(e) => {
+							defaultInstant.current = null;
+							setExpenseDate(e.target.value);
+							setErrors((previous) => ({ ...previous, date: "" }));
+						}}
 					/>
+					<p id="expense-date-help" className="text-muted-foreground text-sm">
+						Device timezone: {deviceZone || "loading…"}. Reports use {REPORT_TIME_ZONE}. Edited repeated daylight-saving
+						times use the earlier occurrence.
+					</p>
+					{errors.date && (
+						<p role="alert" className="text-destructive text-sm">
+							{errors.date}
+						</p>
+					)}
 				</div>
 
 				{/* Paid by */}

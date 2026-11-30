@@ -39,7 +39,8 @@ const { settleUp } = await import("@/lib/actions/settlements");
 const notificationActions = await import("@/lib/actions/notifications");
 const { sendReminder, markRead, markAllRead } = notificationActions;
 const { acceptInvite } = await import("@/lib/actions/invite");
-const { createGroup } = await import("@/lib/actions/groups");
+const { createGroup, getGroupAnalyticsAction } = await import("@/lib/actions/groups");
+const { getGroupAnalytics, getGroups, getGroupHome } = await import("@/lib/cache/groups");
 const { users } = authSchema;
 const { groups, groupMembers, expenses, expenseSplits, settlements, notifications, mutationReceipts } = appSchema;
 const { replayMutation } = await import("@/lib/actions/replay");
@@ -710,4 +711,88 @@ describe("notification action boundaries and reminders", () => {
 		await markRead(row.id);
 		expect((await db.select().from(notifications))[0].isRead).toBe(true);
 	});
+});
+
+describe("analytics reads and explicit date instants", () => {
+	test("period opening, payment-only activity, dashboard and group cards reconcile", async () => {
+		await addExpense(expense({ expenseDate: new Date("2026-10-01T12:00:00Z"), splits: [{ userId: "bob" }] }));
+		await settleUp(payment({ fromUserId: "bob", toUserId: "alice", amount: "40.01" }));
+		const data = await getGroupAnalytics(groupId, "alice", "week", "2026-11-30");
+		expect(data.openingBalanceMinor).toBe(10000);
+		expect(data.summary.totalSpentMinor).toBe(0);
+		expect(data.outstandingMinor).toBe(5999);
+		expect(Math.round((await getGroups("alice")).find((g) => g.id === groupId)!.balance * 100)).toBe(
+			data.outstandingMinor,
+		);
+		expect(Math.round((await getGroupHome(groupId, "alice")).balances.reduce((sum, b) => sum + b.net, 0) * 100)).toBe(
+			data.outstandingMinor,
+		);
+		await settleUp(payment({ fromUserId: "bob", toUserId: "alice", amount: "59.99" }));
+		expect((await getGroupAnalyticsAction(groupId, "week")).outstandingMinor).toBe(0);
+		expect((await getGroupHome(groupId, "alice")).balances).toEqual([]);
+	});
+	test("scoped analytics retain actual shares, settlements and former payer history", async () => {
+		await addExpense(expense({ paidBy: "carol", splits: [{ userId: "alice" }] }));
+		await db.delete(groupMembers).where(eq(groupMembers.userId, "carol"));
+		const data = await getGroupAnalyticsAction(groupId, "all");
+		expect(data.summary.yourShareMinor).toBe(10000);
+		expect(data.byMember).toEqual([{ userId: "carol", name: "carol", amountMinor: 10000 }]);
+		expect(data.outstandingMinor).toBe(-10000);
+	});
+	test("unauthenticated, outsider and removed members cannot retrieve analytics", async () => {
+		await seedDebt();
+		currentUserId = null;
+		await expect(getGroupAnalyticsAction(groupId, "all")).rejects.toThrow("Unauthorized");
+		currentUserId = "outsider";
+		await expect(getGroupAnalyticsAction(groupId, "all")).rejects.toThrow("Not a member");
+		currentUserId = "bob";
+		expect((await getGroupAnalyticsAction(groupId, "all")).outstandingMinor).toBe(-10000);
+		await db.delete(groupMembers).where(eq(groupMembers.userId, "bob"));
+		await expect(getGroupAnalyticsAction(groupId, "all")).rejects.toThrow("Not a member");
+	});
+	test.each(["invalid", "constructor", "", null, []])("rejects invalid direct period %j", async (value) => {
+		await expect(getGroupAnalyticsAction(groupId, value as never)).rejects.toThrow("Invalid reporting period");
+	});
+	test.each([
+		"2026-11-30T12:00:00",
+		"2026-02-30T12:00:00Z",
+		"not a date",
+		new Date(NaN),
+		new Date("+010000-01-01T00:00:00Z"),
+	])("rejects ambiguous or invalid expense instant %j", async (value) => {
+		await expect(addExpense(expense({ expenseDate: value as Date }))).rejects.toThrow();
+		await expectNoWrites();
+	});
+	test("an explicit offset and an equivalent Date persist the same instant", async () => {
+		const a = await addExpense(expense({ expenseDate: "2026-12-01T01:30:01+05:30" as unknown as Date }));
+		const b = await addExpense(expense({ expenseDate: new Date("2026-11-30T20:00:01Z") }));
+		expect(a.expenseDate.toISOString()).toBe("2026-11-30T20:00:01.000Z");
+		expect(b.expenseDate).toEqual(a.expenseDate);
+	});
+	test("concurrent writes cannot produce a mixed expense/share analytics snapshot", async () => {
+		const writes = Array.from({ length: 8 }, () => addExpense(expense()));
+		const reads = Array.from({ length: 8 }, () => getGroupAnalytics(groupId, "alice", "all", "2026-11-30"));
+		const [, results] = await Promise.all([Promise.all(writes), Promise.all(reads)]);
+		for (const data of results) {
+			expect(data.summary.totalSpentMinor).toBe(data.summary.yourShareMinor * 2);
+			expect(data.outstandingMinor).toBe(data.summary.yourShareMinor);
+		}
+		expect((await getGroupAnalyticsAction(groupId, "all")).summary.totalSpentMinor).toBe(80000);
+	});
+});
+
+test("crossed expenses and a payment settle exactly without phantom zero-value balance cards", async () => {
+	await addExpense(expense({ amount: "1.10", splits: [{ userId: "bob" }] }));
+	await addExpense(expense({ amount: "0.80", paidBy: "bob", splits: [{ userId: "alice" }] }));
+	await settleUp(payment({ fromUserId: "bob", toUserId: "alice", amount: "0.30" }));
+	expect((await getGroupAnalyticsAction(groupId, "all")).outstandingMinor).toBe(0);
+	expect((await getGroups("alice")).find((g) => g.id === groupId)!.balance).toBe(0);
+	expect((await getGroupHome(groupId, "alice")).balances).toEqual([]);
+});
+
+test("card totals can exceed the bound on an individual expense without losing paise", async () => {
+	for (let i = 0; i < 2; i++) await addExpense(expense({ amount: "99999999.99", splits: [{ userId: "bob" }] }));
+	expect((await getGroups("alice")).find((g) => g.id === groupId)!.balance.toFixed(2)).toBe("199999999.98");
+	expect((await getGroupHome(groupId, "alice")).balances[0].net.toFixed(2)).toBe("199999999.98");
+	expect((await getGroupAnalyticsAction(groupId, "all")).outstandingMinor).toBe(19999999998);
 });

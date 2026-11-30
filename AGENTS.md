@@ -80,6 +80,13 @@ Keep each PR focused and update completed roadmap items with actual validation e
 - IndexedDB-only checks: `bun test tests/offline.test.ts`. Apply the receipt migration
   before runtime deployment; never delete receipts as a cache cleanup shortcut.
 
+- Use `src/lib/dates.ts` for device-local inputs and Asia/Kolkata ledger/report dates.
+  Preserve the untouched default instant across DST folds; reject edited gap times.
+  Server date strings require an explicit offset. Do not shift historical timestamps.
+- Analytics carry an opening balance and include payments even without period expenses.
+  Sum in checked integer paise, including SQL numeric totals; do not recompute old splits.
+  Keep snapshot reads consistent and membership checks outside the cached read boundary.
+
 ## UI and accessibility
 
 - Preserve the responsive shell: bottom navigation below 640px, rail from 640px, and

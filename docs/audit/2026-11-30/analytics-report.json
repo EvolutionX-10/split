@@ -1,0 +1,197 @@
+{
+	"date": "2026-11-30",
+	"timezone": "Asia/Kolkata",
+	"baseRevision": "b382eb197ae1207126954f5b264861f5132b8285",
+	"scope": [
+		"P1-B outstanding analytics including prior debt and payments",
+		"P1-D explicit device-local input and report timezone",
+		"Checked integer paise for summaries, plots and card balance arithmetic"
+	],
+	"environment": {
+		"build": "Next.js 16.2.9 production",
+		"runtime": "Bun 1.3.14 / Node 24.22.3",
+		"database": "Disposable local PostgreSQL 17; normal database-session fixtures",
+		"browser": "Chromium 156.0.8078.79"
+	},
+	"validation": {
+		"testsPassed": 153,
+		"testsFailed": 0,
+		"testFiles": 5,
+		"typecheck": "passed",
+		"productionBuild": "passed",
+		"frozenLockfileInstall": "passed",
+		"formatting": "passed",
+		"gitDiffCheck": "passed"
+	},
+	"browser": {
+		"checks": [
+			"Payment-only week carries 60.00 opening debt and shows 45.00 after a partial payment",
+			"Chart table uses explicit report dates in a New York browser",
+			"All-time period includes the original expense and preserves the same closing balance",
+			"Recording the remaining payment invalidates analytics and dashboard balances to zero",
+			"Asia/Kolkata default saves the original instant and displays the Kolkata ledger day",
+			"America/New_York default saves the original instant and displays the Kolkata ledger day",
+			"A nonexistent DST hour keeps the form open and cannot create a ledger row",
+			"Untouched repeated-hour defaults preserve the later instant and milliseconds; edited ambiguous times use the earlier occurrence",
+			"Future-dated expenses remain in the ledger and are disclosed in analytics"
+		],
+		"layouts": [
+			{
+				"width": 320,
+				"overflow": false
+			},
+			{
+				"width": 390,
+				"overflow": false
+			},
+			{
+				"width": 400,
+				"overflow": false
+			},
+			{
+				"width": 639,
+				"overflow": false
+			},
+			{
+				"width": 640,
+				"overflow": false
+			},
+			{
+				"width": 767,
+				"overflow": false
+			},
+			{
+				"width": 768,
+				"overflow": false
+			},
+			{
+				"width": 1023,
+				"overflow": false
+			},
+			{
+				"width": 1024,
+				"overflow": false
+			},
+			{
+				"width": 1280,
+				"overflow": false
+			},
+			{
+				"width": 1440,
+				"overflow": false
+			},
+			{
+				"page": "Local expense form",
+				"width": 320,
+				"overflow": false
+			},
+			{
+				"page": "Local expense form",
+				"width": 390,
+				"overflow": false
+			},
+			{
+				"page": "Local expense form",
+				"width": 640,
+				"overflow": false
+			},
+			{
+				"page": "Local expense form",
+				"width": 1024,
+				"overflow": false
+			},
+			{
+				"page": "Local expense form",
+				"width": 1440,
+				"overflow": false
+			}
+		],
+		"axe": [
+			{
+				"page": "Analytics with expanded tables and future-date notice",
+				"width": 390,
+				"violations": []
+			},
+			{
+				"page": "Analytics with expanded tables and future-date notice",
+				"width": 1440,
+				"violations": []
+			},
+			{
+				"page": "Local expense form with timezone guidance",
+				"width": 390,
+				"violations": []
+			}
+		],
+		"errors": [],
+		"browser": "156.0.8078.79",
+		"layoutMethod": "ResizeObserver allowed 200ms to settle after chart viewport changes"
+	},
+	"fixtures": {
+		"openingExpense": "100.00 INR before period",
+		"priorPayment": "40.00 INR before period",
+		"periodPayment": "15.00 INR in period",
+		"openingBalance": "60.00 INR",
+		"latestBalanceBeforeFinalPayment": "45.00 INR",
+		"latestBalanceAfterFinalPayment": "0.00 INR",
+		"fixedInstantBothZones": "2026-11-30T20:00:01.000Z",
+		"untouchedLaterFold": "2026-11-01T06:30:45.123Z",
+		"editedFold": "2026-11-01T05:30:45.000Z"
+	},
+	"unitIntegrationCoverage": [
+		"100 seeded multi-member ledgers conserve net debt and gross totals",
+		"Payment-only, partial/excess, empty, same-day, legacy and former-payer cases",
+		"Maximum per-expense amounts and SQL totals exceeding per-expense bounds",
+		"Exact zero after crossed 1.10/0.80 expenses and a 0.30 payment",
+		"Snapshot consistency during eight concurrent writes/reads",
+		"Anonymous, outsider, removed-member and invalid-period requests",
+		"Kolkata midnight, month-end/leap-year boundaries and New York DST transitions",
+		"Explicit ISO offset validation and rejection of ambiguous/invalid instants"
+	],
+	"policy": {
+		"reportingZone": "Asia/Kolkata",
+		"entryZone": "Device timezone, shown in the form",
+		"week": "Today and six preceding report dates",
+		"otherPeriods": "Same calendar day 1/6/12 months earlier, clamped to month end; inclusive lower bound",
+		"futureEntries": "Included and disclosed, retaining recorded balances",
+		"legacyFlags": "Settled shares excluded from outstanding debt with a notice; flag-change history not reconstructed",
+		"defaultInstant": "Preserved untouched, including milliseconds and later DST fold",
+		"editedTime": "Reject nonexistent local times; select earlier occurrence of repeated times",
+		"history": "No allocation, timestamp or settlement-flag rewrite"
+	},
+	"performance": {
+		"artifact": "analytics-benchmark.json",
+		"command": "bun run benchmark:analytics",
+		"scope": "Server calculation only, excluding queries/transport/rendering; nine local samples with uncontrolled host load, not a CI gate or field measurement",
+		"comparison": "Old nested chart lookup omits payments/opening balances/summaries that the new reducer computes; smaller fixtures may be slower",
+		"complexity": "Indexed expense/share/payment passes plus sorting distinct days; no client worker"
+	},
+	"screenshots": [
+		"analytics-payment-only-desktop.png",
+		"analytics-payment-only-mobile.png",
+		"analytics-fully-settled.png",
+		"expense-device-time.png"
+	],
+	"research": [
+		{
+			"url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/datetime-local",
+			"use": "Wall-clock input carries no timezone"
+		},
+		{
+			"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date",
+			"use": "DST gap/fold and local-time parsing behavior"
+		},
+		{
+			"url": "https://www.postgresql.org/docs/17/transaction-iso.html#XACT-REPEATABLE-READ",
+			"use": "Stable read snapshot for expense/share/payment queries"
+		}
+	],
+	"limits": [
+		"Chromium automation and synthetic fixtures; Google OAuth and real-device PWA/keyboard behavior unverified",
+		"Manual screen-reader testing not performed; axe scans are not WCAG certification",
+		"Full ledger rows are still read; SQL aggregation, pagination and broader performance measurements remain future work",
+		"No field Core Web Vitals, route bundle comparison, or browser CI suite added",
+		"Legacy settled-flag timing and previously shifted timestamps are not automatically reconstructed",
+		"No schema migration, runtime dependency, production mutation or deployment was performed"
+	]
+}
