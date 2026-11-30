@@ -12,6 +12,11 @@ tested candidate results in an isolated package. The sections below retain the o
 source-review findings and proposed matrix; their “not run” labels describe that earlier
 research snapshot. A0 still requires the external/native acceptance gates.
 
+The subsequent [identity-readiness runbook](auth-staging-runbook.md) covers the new
+aggregate identity audit and `0004` provider-account primary-key migration. The missing
+tracked constraint described below is a historical finding; the new migration supplies
+it for reviewed rollout and does not establish that any live database has applied it.
+
 ## What the current installation establishes
 
 Read-only inspection found `next-auth@5.0.0-beta.31`, `@auth/core@0.41.2`, and

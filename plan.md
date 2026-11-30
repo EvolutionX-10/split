@@ -555,3 +555,28 @@ flows, operational migration/rollback, recovery and grant-revocation acceptance.
 shipping auth/provider/schema/root-dependency change, native client or monorepo move
 is included. The next step is owned-staging authority integration and those acceptance
 checks before enabling passwords/passkeys for users.
+
+### Identity migration readiness — 1 December 2026
+
+- [x] Correct the accounts extra-config callback so Drizzle recognizes its compound
+      primary key. Generated migration `0004` enforces provider/subject uniqueness
+      without changing user IDs, credentials, sessions, ledger values or receipt hashes.
+- [x] Add an aggregate-only read-only repeatable-read audit of duplicate/cross-owner
+      bindings, null/blank keys, missing contacts, case-fold collisions, live constraints,
+      unique indexes and identity-column nullability. It makes no ready/pass decision.
+- [x] Verify clean migration, duplicate/null rejection without repair, writes after a
+      clean audit, concurrent links, live constraint drift and real Auth.js adapter/session
+      compatibility. Preserve historical duplicate fixtures on the explicit pre-0004 schema.
+- [x] Add the staging configuration and rollout runbook, including existing live-key
+      reconciliation and locking, real-provider/native acceptance and cutover rollback.
+
+Validation: **257 tests passed**, plus all **35 isolated authentication proof checks**.
+Frozen installs/type checks, generated contract validation, production build and the
+production database-session/sign-out smoke test passed. The
+[identity readiness report](docs/audit/2026-12-01/identity-report.json) contains synthetic
+clean/ambiguous audit evidence; snapshot comparison confirmed only the intended key.
+
+Live Google/mail/staging configuration is still pending; the user will add it. The
+constraint migration is supplied for reviewed rollout and has only been applied to
+disposable test databases. No new login method, live schema change, identity repair,
+candidate deployment, native client or monorepo move is part of this step.

@@ -29,6 +29,13 @@
 			"when": 1796055433999,
 			"tag": "0003_expense_history_indexes",
 			"breakpoints": true
+		},
+		{
+			"idx": 4,
+			"version": "7",
+			"when": 1796063898104,
+			"tag": "0004_unique_provider_accounts",
+			"breakpoints": true
 		}
 	]
 }

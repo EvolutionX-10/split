@@ -41,11 +41,16 @@ The database setting is mandatory: there is no `DATABASE_URL` fallback. The guar
 requires a literal loopback PostgreSQL host and a database name ending in `_test`;
 URI query parameters and fragments are refused because `pg` can use them to override
 the host, database or schema. Effective database/schema are checked before migrations.
-Each run creates a random schema, loads the tracked legacy SQL there, then creates
+Each run creates a random schema, loads the historical tracked SQL through `0003`
+(before provider-binding uniqueness), then creates
 the candidate's separate tables with its programmatic migrations. Cleanup stops the
 loopback server, ends connections and drops only that generated schema, including
 after initialization failures. An abruptly killed process can leave its fixture
 schema; removing the disposable container removes its test database.
+
+The current application schema declares provider-account uniqueness, enforced when
+migration `0004` is applied. Historical duplicate fixtures stay pinned to the earlier schema; they do not
+disable the new constraint or claim to represent a fully migrated installation.
 
 ## What it proves
 

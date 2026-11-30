@@ -388,6 +388,21 @@ with pinned Better Auth packages and disposable Postgres. Its
 [35-check results](docs/authentication-proof-results.md) keep staging/device gaps
 explicit. It does not change the website's Google-only login or root dependencies.
 
+Before rolling out identity changes, use the
+[staging runbook](docs/auth-staging-runbook.md) and
+[read-only identity audit](scripts/audit-identities.sql). The audit reports aggregate
+binding/contact issues and actual constraint/index metadata without printing account
+identifiers or credentials; a successful report is not an automatic migration approval.
+
+[`0004_unique_provider_accounts.sql`](drizzle/0004_unique_provider_accounts.sql)
+adds the intended `(provider, providerAccountId)` primary key. Review existing data
+and live constraints first: duplicates/null keys or an already installed primary key
+can stop the migration. It never selects a duplicate survivor or merges users. Schedule
+its scan/write blocking through the reviewed migration process; builds do not apply it.
+The change preserves user IDs, sessions, ledger rows and receipt formats. It does not
+enable password or passkey login. Validation is recorded in the
+[identity readiness audit](docs/audit/2026-12-01/identity-report.json).
+
 ## License
 
 MIT
