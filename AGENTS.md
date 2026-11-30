@@ -115,3 +115,14 @@ Keep each PR focused and update completed roadmap items with actual validation e
   means signed-in flows are unverified; never bypass production authentication to claim success.
 - PR descriptions should explain the problem, resulting behavior, validation, and remaining
   limitations. Do not deploy or merge merely because a PR was requested.
+
+## Native and authentication proposals
+
+- Read `docs/native-apps-plan.md` and `docs/authentication-plan.md` before proposing
+  native, monorepo or identity changes. They describe staged future work, not installed
+  clients/providers or blanket authorization to implement every phase.
+- Preserve existing internal account IDs, ledger ownership, pending queues and receipt
+  normalization through identity/API migrations. A login method is not a new account.
+- Native clients require a supported API/auth boundary; do not reuse browser Server
+  Action transport or embed privileged credentials in a client. Record actual macOS/
+  Android toolchain and device evidence before claiming native build/performance support.
