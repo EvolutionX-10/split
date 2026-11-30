@@ -86,6 +86,11 @@ in-memory mail sink proves the corresponding external service. Passkey keys rema
 in process and exist only in the disposable virtual authenticator. The shipping
 application never imports the experiment or those helpers.
 
+The subsequent [identity-readiness runbook](auth-staging-runbook.md) adds the read-only
+audit and reviewed `0004` provider-binding constraint rollout. This local import proof
+explicitly retains the historical schema through `0003` for its ambiguous-account
+fixtures; current-schema migration/adapter regressions run separately.
+
 Primary references checked against the installed version:
 [database/migrations](https://better-auth.com/docs/concepts/database),
 [passwords](https://better-auth.com/docs/authentication/email-password),

@@ -172,8 +172,22 @@ export async function createHarness() {
 		const origin = `http://localhost:${server.port}`;
 		auth = createProofAuth(pool, origin, mail);
 
-		const journal = JSON.parse(await readFile(new URL("../../drizzle/meta/_journal.json", import.meta.url), "utf8"));
-		for (const { tag } of journal.entries) {
+		// The import proof intentionally starts from the historical schema that allowed
+		// ambiguous bindings. Never weaken the current schema to inject these fixtures.
+		const legacyTags = [
+			"0000_mighty_skrulls",
+			"0001_unique_group_members",
+			"0002_mutation_receipts",
+			"0003_expense_history_indexes",
+		];
+		const journal = JSON.parse(
+			await readFile(new URL("../../drizzle/meta/_journal.json", import.meta.url), "utf8"),
+		) as { entries: { tag: string }[] };
+		assert.ok(
+			legacyTags.every((tag) => journal.entries.some((entry) => entry.tag === tag)),
+			"Historical migration fixture is incomplete",
+		);
+		for (const tag of legacyTags) {
 			const sql = await readFile(new URL(`../../drizzle/${tag}.sql`, import.meta.url), "utf8");
 			await pool.query(sql.replaceAll('"public".', `"${schema}".`));
 		}

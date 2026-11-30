@@ -1,0 +1,277 @@
+{
+	"date": "2026-12-01",
+	"timezone": "Asia/Calcutta",
+	"baseCommit": "53ecd86fbf373d58493f622dd9249ab620c6fd0d",
+	"scope": "Provider-account uniqueness and read-only identity migration readiness; no new sign-in method or live deployment",
+	"checks": {
+		"regressions": {
+			"passed": 257,
+			"failed": 0,
+			"files": 9,
+			"expectCalls": 146367
+		},
+		"authProof": {
+			"passed": 35,
+			"legacySchema": "Historical tracked migrations through 0003; current PK tested separately"
+		},
+		"rootAndProofFrozenInstalls": "passed; no dependency or lock changes",
+		"rootAndProofTypecheck": "passed",
+		"contractDrift": "passed",
+		"productionBuild": "passed",
+		"snapshotReview": "Only accounts composite primary key added; all other table/enum metadata unchanged"
+	},
+	"coverage": [
+		"Drizzle recognizes actual primary-key builder",
+		"Clean migration preserves users/accounts/credentials/sessions and ledger/receipt values",
+		"Same-user and cross-user duplicates stop migration without repair",
+		"A conflicting write after a clean audit still prevents migration",
+		"Concurrent links commit exactly one provider/subject owner",
+		"Installed Auth.js adapter account lookup, database session, link/unlink compatibility",
+		"Read-only aggregate audit hides identity values and credentials",
+		"Existing live primary key, partial/covering indexes, nullable keys and missing-user drift reported",
+		"Null-key failure leaves rows and nullability unchanged"
+	],
+	"syntheticAuditExamples": {
+		"clean": {
+			"before": {
+				"summary": {
+					"users": 2,
+					"accounts": 2,
+					"nullEmailUsers": 0,
+					"blankEmailUsers": 0,
+					"extraBindingRows": 0,
+					"orphanAccountRows": 0,
+					"nullBindingKeyRows": 0,
+					"blankBindingKeyRows": 0,
+					"crossUserBindingGroups": 0,
+					"duplicateBindingGroups": 0,
+					"unverifiedContactUsers": 0,
+					"caseFoldedEmailCollisionGroups": 0
+				},
+				"constraints": [
+					{
+						"name": "accounts_userId_users_id_fk",
+						"type": "f",
+						"columns": ["userId"],
+						"validated": true,
+						"references": "users"
+					}
+				],
+				"reportVersion": 1,
+				"uniqueIndexes": [],
+				"usersRelation": "audit_evidence_0a4c8050cf44463e9318da590ef929a8.users",
+				"identityColumns": [
+					{
+						"name": "provider",
+						"type": "text",
+						"nullable": false
+					},
+					{
+						"name": "providerAccountId",
+						"type": "text",
+						"nullable": false
+					},
+					{
+						"name": "userId",
+						"type": "text",
+						"nullable": false
+					}
+				],
+				"accountsRelation": "audit_evidence_0a4c8050cf44463e9318da590ef929a8.accounts",
+				"readOnlySnapshot": true
+			},
+			"after": {
+				"summary": {
+					"users": 2,
+					"accounts": 2,
+					"nullEmailUsers": 0,
+					"blankEmailUsers": 0,
+					"extraBindingRows": 0,
+					"orphanAccountRows": 0,
+					"nullBindingKeyRows": 0,
+					"blankBindingKeyRows": 0,
+					"crossUserBindingGroups": 0,
+					"duplicateBindingGroups": 0,
+					"unverifiedContactUsers": 0,
+					"caseFoldedEmailCollisionGroups": 0
+				},
+				"constraints": [
+					{
+						"name": "accounts_provider_providerAccountId_pk",
+						"type": "p",
+						"columns": ["provider", "providerAccountId"],
+						"validated": true,
+						"references": null
+					},
+					{
+						"name": "accounts_userId_users_id_fk",
+						"type": "f",
+						"columns": ["userId"],
+						"validated": true,
+						"references": "users"
+					}
+				],
+				"reportVersion": 1,
+				"uniqueIndexes": [
+					{
+						"name": "accounts_provider_providerAccountId_pk",
+						"ready": true,
+						"valid": true,
+						"columns": ["provider", "providerAccountId"],
+						"partial": false,
+						"primary": true,
+						"expression": false,
+						"keyColumnCount": 2,
+						"includedColumnCount": 0
+					}
+				],
+				"usersRelation": "audit_evidence_0a4c8050cf44463e9318da590ef929a8.users",
+				"identityColumns": [
+					{
+						"name": "provider",
+						"type": "text",
+						"nullable": false
+					},
+					{
+						"name": "providerAccountId",
+						"type": "text",
+						"nullable": false
+					},
+					{
+						"name": "userId",
+						"type": "text",
+						"nullable": false
+					}
+				],
+				"accountsRelation": "audit_evidence_0a4c8050cf44463e9318da590ef929a8.accounts",
+				"readOnlySnapshot": true
+			},
+			"migrationErrorCode": null
+		},
+		"ambiguous": {
+			"before": {
+				"summary": {
+					"users": 2,
+					"accounts": 3,
+					"nullEmailUsers": 0,
+					"blankEmailUsers": 0,
+					"extraBindingRows": 1,
+					"orphanAccountRows": 0,
+					"nullBindingKeyRows": 0,
+					"blankBindingKeyRows": 0,
+					"crossUserBindingGroups": 1,
+					"duplicateBindingGroups": 1,
+					"unverifiedContactUsers": 0,
+					"caseFoldedEmailCollisionGroups": 0
+				},
+				"constraints": [
+					{
+						"name": "accounts_userId_users_id_fk",
+						"type": "f",
+						"columns": ["userId"],
+						"validated": true,
+						"references": "users"
+					}
+				],
+				"reportVersion": 1,
+				"uniqueIndexes": [],
+				"usersRelation": "audit_evidence_202e8af869444ba282081e9ea8592ee5.users",
+				"identityColumns": [
+					{
+						"name": "provider",
+						"type": "text",
+						"nullable": false
+					},
+					{
+						"name": "providerAccountId",
+						"type": "text",
+						"nullable": false
+					},
+					{
+						"name": "userId",
+						"type": "text",
+						"nullable": false
+					}
+				],
+				"accountsRelation": "audit_evidence_202e8af869444ba282081e9ea8592ee5.accounts",
+				"readOnlySnapshot": true
+			},
+			"after": {
+				"summary": {
+					"users": 2,
+					"accounts": 3,
+					"nullEmailUsers": 0,
+					"blankEmailUsers": 0,
+					"extraBindingRows": 1,
+					"orphanAccountRows": 0,
+					"nullBindingKeyRows": 0,
+					"blankBindingKeyRows": 0,
+					"crossUserBindingGroups": 1,
+					"duplicateBindingGroups": 1,
+					"unverifiedContactUsers": 0,
+					"caseFoldedEmailCollisionGroups": 0
+				},
+				"constraints": [
+					{
+						"name": "accounts_userId_users_id_fk",
+						"type": "f",
+						"columns": ["userId"],
+						"validated": true,
+						"references": "users"
+					}
+				],
+				"reportVersion": 1,
+				"uniqueIndexes": [],
+				"usersRelation": "audit_evidence_202e8af869444ba282081e9ea8592ee5.users",
+				"identityColumns": [
+					{
+						"name": "provider",
+						"type": "text",
+						"nullable": false
+					},
+					{
+						"name": "providerAccountId",
+						"type": "text",
+						"nullable": false
+					},
+					{
+						"name": "userId",
+						"type": "text",
+						"nullable": false
+					}
+				],
+				"accountsRelation": "audit_evidence_202e8af869444ba282081e9ea8592ee5.accounts",
+				"readOnlySnapshot": true
+			},
+			"migrationErrorCode": "23505"
+		}
+	},
+	"productionBrowser": {
+		"browser": "156.0.8078.79",
+		"viewport": {
+			"width": 1280,
+			"height": 900
+		},
+		"checks": [
+			"Normal Auth.js database session opens dashboard after all migrations",
+			"Original group expense and 100.00 balance remain readable",
+			"Sign-out invalidates browser session and protected dashboard redirects to login"
+		],
+		"errors": [],
+		"authentication": "Synthetic database session; external Google OAuth not exercised"
+	},
+	"rollout": {
+		"migration": "drizzle/0004_unique_provider_accounts.sql",
+		"appliedTo": "Disposable local fixture schemas only",
+		"constraints": "Review actual PK/unique/index metadata and reconcile live drift before applying; duplicate/null keys must stop rollout",
+		"locking": "Schedule key-building scan/write blocking with deployment-appropriate lock/statement budgets",
+		"repairs": "No automatic deduplication, linking, contact verification, token rewrite or financial repair"
+	},
+	"limitations": [
+		"Actual Google OAuth and staging/mail/native configuration remain pending; user will add configuration",
+		"A successful aggregate audit is not a complete migration pass or authority decision",
+		"Historical duplicate proof is deliberately not a current-schema fixture",
+		"Read-only audits can time out or require authorized database access; findings need operator review",
+		"Live migration/rollback, Safari/devices and new password/passkey/provider flows were not exercised or deployed"
+	]
+}

@@ -138,3 +138,7 @@ Keep each PR focused and update completed roadmap items with actual validation e
   `src`. Use only explicit `AUTH_PROOF_DATABASE_URL` loopback test connections; retain
   the URI-override guard, generated-schema isolation and secret-free reports. Its local
   browser/protocol results do not establish Google/mail/native-device acceptance.
+- Return Drizzle extra-config builders directly in array callbacks; an object wrapping
+  a primary-key builder is ignored. Preserve provider/subject uniqueness and run the
+  read-only identity audit before its reviewed migration; never auto-merge duplicate
+  identities or treat an aggregate audit as a complete account-migration decision.
