@@ -28,8 +28,11 @@ docker stop split-auth-proof-tests
 ```
 
 `bun run proof` omits browser checks. `AUTH_PROOF_CHROMIUM` optionally selects an
-existing Chromium executable. Browser installation may require Linux system package
-permissions; CI uses a separate Ubuntu job and installs Playwright's browser.
+existing Chromium executable. `install:browser` first selects an executable from the
+configured path, Playwright's installed browser, or system Chromium/Chrome. If none
+exists it downloads the locked Playwright browser. It smoke-launches the browser and
+records its version; it never invokes privileged system-package installation. A host
+without browser libraries must have those installed separately. CI uses the same selector.
 `AUTH_PROOF_DEBUG=1` adds numeric assertion values and stack frames, never raw auth
 responses or configured database URIs. The optional report contains only test names,
 durations, synthetic counts/fingerprint and token lifetime metrics.

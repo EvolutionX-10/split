@@ -13,7 +13,8 @@ and experiment frozen installs/type checks, the generated contract check, produc
 web build, and public production-browser smoke passed. The
 [audit report](audit/2026-11-30/auth-proof-report.json) preserves the sanitized local
 results. CI independently runs the experiment against its own PostgreSQL service and
-Playwright-installed Chromium, and uploads a report containing no auth secrets.
+available Chromium, and uploads a report containing no auth secrets. Its setup selects
+an existing browser or downloads Playwright's browser without requesting system privileges.
 
 | Area                 | Executed result                                                                                                                                                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -29,8 +30,8 @@ Playwright-installed Chromium, and uploads a report containing no auth secrets.
 
 The local workspace blocked the Playwright browser-download domains with HTTP 403.
 Local ceremonies therefore used installed Chromium via `AUTH_PROOF_CHROMIUM`;
-the actual version is in the report. That is distinct from CI's pinned Playwright
-browser and from any real phone or Safari result.
+the actual version is in the report. CI records its selected browser version separately;
+neither establishes a real phone or Safari result.
 
 ## Findings that affect implementation
 

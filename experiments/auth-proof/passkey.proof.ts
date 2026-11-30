@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash, createPrivateKey, randomBytes, sign } from "node:crypto";
 import { chromium, type Page } from "playwright-core";
 import type { ProofHarness } from "./harness";
+import { selectChromium } from "./browser";
 
 type Assertion = {
 	id: string;
@@ -21,10 +22,9 @@ type Assertion = {
  * These test credentials must never be reused outside this disposable database.
  */
 export async function runPasskeyProof(h: ProofHarness) {
-	const browser = await chromium.launch({
-		headless: true,
-		...(process.env.AUTH_PROOF_CHROMIUM ? { executablePath: process.env.AUTH_PROOF_CHROMIUM } : {}),
-	});
+	const executablePath = await selectChromium();
+	if (!executablePath) throw new Error("Run bun run install:browser before the passkey proof");
+	const browser = await chromium.launch({ headless: true, executablePath });
 	try {
 		const context = await browser.newContext();
 		try {
