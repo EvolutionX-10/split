@@ -1,0 +1,2 @@
+CREATE INDEX "expenses_group_date_id_idx" ON "expenses" USING btree ("groupId","expenseDate","id");--> statement-breakpoint
+CREATE INDEX "expenses_group_amount_id_idx" ON "expenses" USING btree ("groupId","amount","id");

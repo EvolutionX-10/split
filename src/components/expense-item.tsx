@@ -20,7 +20,10 @@ export default function ExpenseItem({ expense, currentUserId }: Props) {
 	const date = formatReportDate(expense.expenseDate);
 
 	return (
-		<div className="border-border bg-card flex items-center gap-3 rounded-xl border px-4 py-3">
+		<article
+			aria-label={expense.description}
+			className="border-border bg-card flex items-center gap-3 rounded-xl border px-4 py-3"
+		>
 			<div className="bg-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg">
 				{CATEGORY_ICONS[expense.category]}
 			</div>
@@ -31,6 +34,6 @@ export default function ExpenseItem({ expense, currentUserId }: Props) {
 				</p>
 			</div>
 			<p className="text-sm font-semibold">₹{parseFloat(expense.amount).toFixed(2)}</p>
-		</div>
+		</article>
 	);
 }

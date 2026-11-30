@@ -117,28 +117,12 @@ export async function getGroupHome(groupId: string, userId: string) {
 	if (!membership) throw new Error("Not a member");
 	if (!group) throw new Error("Group not found");
 
-	const [members, expenseList, theyOweMeRows, iOweThemRows, iPaidThemRows, theyPaidMeRows] = await Promise.all([
+	const [members, theyOweMeRows, iOweThemRows, iPaidThemRows, theyPaidMeRows] = await Promise.all([
 		db
 			.select({ id: users.id, name: users.name, image: users.image, role: groupMembers.role })
 			.from(groupMembers)
 			.innerJoin(users, eq(groupMembers.userId, users.id))
 			.where(eq(groupMembers.groupId, groupId)),
-
-		db
-			.select({
-				id: expenses.id,
-				description: expenses.description,
-				amount: expenses.amount,
-				category: expenses.category,
-				expenseDate: expenses.expenseDate,
-				paidById: expenses.paidBy,
-				paidByName: users.name,
-				paidByImage: users.image,
-			})
-			.from(expenses)
-			.innerJoin(users, eq(expenses.paidBy, users.id))
-			.where(eq(expenses.groupId, groupId))
-			.orderBy(desc(expenses.expenseDate)),
 
 		// I paid, others owe me — grouped by who owes
 		db
@@ -202,7 +186,7 @@ export async function getGroupHome(groupId: string, userId: string) {
 		}))
 		.filter((b) => b.net !== 0);
 
-	return { group, members, expenses: expenseList, balances, currentUserId: userId };
+	return { group, members, balances, currentUserId: userId };
 }
 
 export async function getGroupMembers(groupId: string, userId: string) {

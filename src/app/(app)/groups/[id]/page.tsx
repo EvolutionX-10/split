@@ -4,17 +4,34 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import BalanceCard from "@/components/balance-card";
-import ExpenseItem from "@/components/expense-item";
+import ExpenseHistory from "@/components/expense-history";
+import { getExpenseHistoryAction } from "@/lib/actions/history";
+import { DEFAULT_HISTORY_FILTERS, historyFiltersSchema, historyQuery } from "@/lib/history/filters";
+import type { ExpenseHistoryPage } from "@/lib/server/expense-history";
 import PendingMutations from "@/components/pending-mutations";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export default async function GroupPage({ params }: Props) {
+export default async function GroupPage({ params, searchParams }: Props) {
 	const { id } = await params;
 
 	let data = await Promise.try(() => getGroupHomeAction(id)).catch(() => notFound());
 
-	const { group, balances, expenses, currentUserId } = data;
+	const { group, balances, currentUserId } = data;
+	const parsed = historyFiltersSchema.safeParse(await searchParams);
+	const filters = parsed.success ? parsed.data : DEFAULT_HISTORY_FILTERS;
+	let history: ExpenseHistoryPage | null = null;
+	let historyError = parsed.success ? undefined : parsed.error.issues[0].message;
+	if (parsed.success) {
+		try {
+			history = await getExpenseHistoryAction(id, filters);
+		} catch (error) {
+			historyError =
+				error instanceof Error && error.message.startsWith("This page link")
+					? error.message
+					: "Expense history could not load. Reconnect or reset filters and try again.";
+		}
+	}
 
 	return (
 		<div className="grid min-w-0 grid-cols-1 items-start gap-6 px-4 py-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
@@ -42,18 +59,14 @@ export default async function GroupPage({ params }: Props) {
 					</Button>
 				</div>
 				<PendingMutations groupId={group.id} />
-				{expenses.length === 0 ? (
-					<div className="flex flex-col items-center gap-3 py-16 text-center">
-						<p className="font-medium">No expenses yet</p>
-						<p className="text-muted-foreground text-sm">Add an expense to start your first split.</p>
-					</div>
-				) : (
-					<div className="flex flex-col gap-2">
-						{expenses.map((e) => (
-							<ExpenseItem key={e.id} expense={e} currentUserId={currentUserId} />
-						))}
-					</div>
-				)}
+				<ExpenseHistory
+					key={historyQuery(filters, filters.cursor)}
+					groupId={id}
+					currentUserId={currentUserId}
+					page={history}
+					filters={filters}
+					error={historyError}
+				/>
 			</section>
 		</div>
 	);

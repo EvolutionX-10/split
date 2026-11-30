@@ -1,27 +1,34 @@
 {
-  "version": "7",
-  "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1781250060461,
-      "tag": "0000_mighty_skrulls",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1795429439026,
-      "tag": "0001_unique_group_members",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1795431159958,
-      "tag": "0002_mutation_receipts",
-      "breakpoints": true
-    }
-  ]
+	"version": "7",
+	"dialect": "postgresql",
+	"entries": [
+		{
+			"idx": 0,
+			"version": "7",
+			"when": 1781250060461,
+			"tag": "0000_mighty_skrulls",
+			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "7",
+			"when": 1795429439026,
+			"tag": "0001_unique_group_members",
+			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "7",
+			"when": 1795431159958,
+			"tag": "0002_mutation_receipts",
+			"breakpoints": true
+		},
+		{
+			"idx": 3,
+			"version": "7",
+			"when": 1796055433999,
+			"tag": "0003_expense_history_indexes",
+			"breakpoints": true
+		}
+	]
 }

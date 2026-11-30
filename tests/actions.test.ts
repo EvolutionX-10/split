@@ -40,6 +40,7 @@ const notificationActions = await import("@/lib/actions/notifications");
 const { sendReminder, markRead, markAllRead } = notificationActions;
 const { acceptInvite } = await import("@/lib/actions/invite");
 const { createGroup, getGroupAnalyticsAction } = await import("@/lib/actions/groups");
+const { getExpenseHistoryAction } = await import("@/lib/actions/history");
 const { getGroupAnalytics, getGroups, getGroupHome } = await import("@/lib/cache/groups");
 const { users } = authSchema;
 const { groups, groupMembers, expenses, expenseSplits, settlements, notifications, mutationReceipts } = appSchema;
@@ -795,4 +796,131 @@ test("card totals can exceed the bound on an individual expense without losing p
 	expect((await getGroups("alice")).find((g) => g.id === groupId)!.balance.toFixed(2)).toBe("199999999.98");
 	expect((await getGroupHome(groupId, "alice")).balances[0].net.toFixed(2)).toBe("199999999.98");
 	expect((await getGroupAnalyticsAction(groupId, "all")).outstandingMinor).toBe(19999999998);
+});
+
+describe("bounded expense history", () => {
+	async function seedHistory(count = 125) {
+		const rows = Array.from({ length: count }, (_, i) => ({
+			id: `history-${String(i).padStart(4, "0")}`,
+			groupId,
+			paidBy: "alice",
+			amount: "10.01",
+			description: `Dinner ${i}`,
+			category: "food" as const,
+			expenseDate: new Date("2026-11-30T12:00:00Z"),
+		}));
+		await db.insert(expenses).values(rows);
+		await db
+			.insert(expenseSplits)
+			.values(rows.map((r) => ({ expenseId: r.id, userId: "alice", owedAmount: r.amount })));
+	}
+	test.each(["newest", "oldest", "highest", "lowest"])(
+		"stable %s keyset pages include every tied row once and support previous",
+		async (sort) => {
+			await seedHistory();
+			const a = await getExpenseHistoryAction(groupId, { sort });
+			expect(a.rows).toHaveLength(50);
+			expect(a.total).toBe(125);
+			expect(a.previous).toBeNull();
+			const b = await getExpenseHistoryAction(groupId, { sort, cursor: a.next });
+			const c = await getExpenseHistoryAction(groupId, { sort, cursor: b.next });
+			expect(b.rows).toHaveLength(50);
+			expect(c.rows).toHaveLength(25);
+			expect(c.next).toBeNull();
+			const ids = [...a.rows, ...b.rows, ...c.rows].map((r) => r.id);
+			const expected = Array.from({ length: 125 }, (_, i) => `history-${String(i).padStart(4, "0")}`);
+			if (sort === "newest" || sort === "highest") expected.reverse();
+			expect(ids).toEqual(expected);
+			expect(new Set(ids).size).toBe(125);
+			expect((await getExpenseHistoryAction(groupId, { sort, cursor: b.previous })).rows.map((r) => r.id)).toEqual(
+				a.rows.map((r) => r.id),
+			);
+		},
+	);
+	test("date cursors preserve PostgreSQL microseconds", async () => {
+		await seedHistory(60);
+		for (let i = 0; i < 60; i++)
+			await client`update expenses set "expenseDate"=${`2026-11-30 12:00:00.123${String(i).padStart(3, "0")}`}::timestamp where id=${`history-${String(i).padStart(4, "0")}`}`;
+		const a = await getExpenseHistoryAction(groupId, {});
+		const b = await getExpenseHistoryAction(groupId, { cursor: a.next });
+		expect(a.rows).toHaveLength(50);
+		expect(b.rows).toHaveLength(10);
+		expect(new Set([...a.rows, ...b.rows].map((r) => r.id)).size).toBe(60);
+	});
+	test("new rows inserted ahead of a cursor cannot duplicate or skip older rows", async () => {
+		await seedHistory(60);
+		const a = await getExpenseHistoryAction(groupId, {});
+		await addExpense(expense({ description: "New after page one", expenseDate: new Date("2026-12-01T12:00:00Z") }));
+		const b = await getExpenseHistoryAction(groupId, { cursor: a.next });
+		expect(b.rows).toHaveLength(10);
+		expect(b.total).toBe(61);
+		expect(new Set([...a.rows, ...b.rows].map((r) => r.id)).size).toBe(60);
+	});
+	test("combined literal text, payer, category, amount and Kolkata-day filters are scoped", async () => {
+		await addExpense(
+			expense({
+				description: "Save 100%_\\ today",
+				amount: "10.01",
+				expenseDate: new Date("2026-11-30T18:29:59.999Z"),
+			}),
+		);
+		await addExpense(
+			expense({ description: "Save 100XX today", amount: "10.02", expenseDate: new Date("2026-11-30T18:30:00Z") }),
+		);
+		const r = await getExpenseHistoryAction(groupId, {
+			q: "100%_\\",
+			category: "food",
+			payer: "alice",
+			from: "2026-11-30",
+			to: "2026-11-30",
+			min: "10.01",
+			max: "10.01",
+		});
+		expect(r.total).toBe(1);
+		expect(r.rows[0].amount).toBe("10.01");
+		expect((await getExpenseHistoryAction(groupId, { from: "2026-12-01", to: "2026-12-01" })).total).toBe(1);
+		expect((await getExpenseHistoryAction(groupId, { q: "' OR 1=1 --" })).total).toBe(0);
+		currentUserId = "outsider";
+		await addExpense(
+			expense({
+				groupId: otherGroupId,
+				paidBy: "outsider",
+				splits: [{ userId: "outsider" }],
+				description: "Save 100%_\\ today",
+			}),
+		);
+		currentUserId = "alice";
+		expect((await getExpenseHistoryAction(groupId, { q: "Save" })).total).toBe(2);
+	});
+	test("cursors are rejected after filter/sort/account/group changes and cannot authorize access", async () => {
+		await seedHistory(60);
+		const a = await getExpenseHistoryAction(groupId, {});
+		await expect(getExpenseHistoryAction(groupId, { q: "Dinner", cursor: a.next })).rejects.toThrow("page link");
+		await expect(getExpenseHistoryAction(groupId, { sort: "oldest", cursor: a.next })).rejects.toThrow("page link");
+		await expect(getExpenseHistoryAction(groupId, { cursor: "malformed" })).rejects.toThrow("page link");
+		currentUserId = "bob";
+		await expect(getExpenseHistoryAction(groupId, { cursor: a.next })).rejects.toThrow("page link");
+		currentUserId = "outsider";
+		await expect(getExpenseHistoryAction(groupId, { cursor: a.next })).rejects.toThrow("Not a member");
+		currentUserId = null;
+		await expect(getExpenseHistoryAction(groupId, {})).rejects.toThrow("Unauthorized");
+	});
+	test("removed members cannot read a previously loaded page; former payers stay searchable", async () => {
+		await addExpense(expense({ paidBy: "carol", description: "Former payer" }));
+		await db.delete(groupMembers).where(eq(groupMembers.userId, "carol"));
+		const page = await getExpenseHistoryAction(groupId, { payer: "carol" });
+		expect(page.total).toBe(1);
+		expect(page.payers).toContainEqual({ id: "carol", name: "carol" });
+		currentUserId = "carol";
+		await expect(getExpenseHistoryAction(groupId, {})).rejects.toThrow("Not a member");
+	});
+	test.each([
+		{ q: ["a", "b"] },
+		{ category: "bogus" },
+		{ from: "2026-02-30" },
+		{ min: "2", max: "1" },
+		{ sort: "random" },
+	])("direct action validates filters %j", async (filters) => {
+		await expect(getExpenseHistoryAction(groupId, filters)).rejects.toThrow();
+	});
 });

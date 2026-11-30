@@ -31,3 +31,6 @@ present the existing dataset and do not change its calculation semantics.
 
 The subsequent [analytics and date audit](analytics-notes.md) records the settlement,
 period-opening, and timezone fixes after the responsive audit above.
+
+The subsequent [expense search audit](search-notes.md) records pagination, filters,
+authorization, offline limits, and indexed query measurements.

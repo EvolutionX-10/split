@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, numeric, pgEnum, boolean, unique, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, numeric, pgEnum, boolean, unique, primaryKey, index } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { users } from "./auth";
 
@@ -65,23 +65,30 @@ export const groupMembers = pgTable(
 
 // --- Expenses ---
 
-export const expenses = pgTable("expenses", {
-	id: text("id")
-		.primaryKey()
-		.$defaultFn(() => crypto.randomUUID()),
-	groupId: text("groupId")
-		.notNull()
-		.references(() => groups.id, { onDelete: "cascade" }),
-	paidBy: text("paidBy")
-		.notNull()
-		.references(() => users.id),
-	amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
-	category: expenseCategoryEnum("category").notNull().default("other"),
-	description: text("description").notNull(),
-	splitType: splitTypeEnum("splitType").notNull().default("equal"),
-	expenseDate: timestamp("expenseDate", { mode: "date" }).notNull().defaultNow(),
-	createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
-});
+export const expenses = pgTable(
+	"expenses",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		groupId: text("groupId")
+			.notNull()
+			.references(() => groups.id, { onDelete: "cascade" }),
+		paidBy: text("paidBy")
+			.notNull()
+			.references(() => users.id),
+		amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+		category: expenseCategoryEnum("category").notNull().default("other"),
+		description: text("description").notNull(),
+		splitType: splitTypeEnum("splitType").notNull().default("equal"),
+		expenseDate: timestamp("expenseDate", { mode: "date" }).notNull().defaultNow(),
+		createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+	},
+	(table) => [
+		index("expenses_group_date_id_idx").on(table.groupId, table.expenseDate, table.id),
+		index("expenses_group_amount_id_idx").on(table.groupId, table.amount, table.id),
+	],
+);
 
 // --- Expense Splits ---
 // one row per member included in the expense
