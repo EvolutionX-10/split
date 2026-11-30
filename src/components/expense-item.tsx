@@ -1,4 +1,5 @@
 // import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { formatReportDate } from "@/lib/dates";
 import { CATEGORY_ICONS } from "@/lib/constants";
 
 type Expense = {
@@ -16,7 +17,7 @@ type Props = { expense: Expense; currentUserId: string };
 
 export default function ExpenseItem({ expense, currentUserId }: Props) {
 	const isMe = expense.paidById === currentUserId;
-	const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(expense.expenseDate);
+	const date = formatReportDate(expense.expenseDate);
 
 	return (
 		<div className="border-border bg-card flex items-center gap-3 rounded-xl border px-4 py-3">

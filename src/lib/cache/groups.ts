@@ -3,6 +3,8 @@ import { groups, groupMembers, expenses, expenseSplits, settlements, notificatio
 import { users } from "@/db/schema/auth";
 import { sql, eq, and, inArray, desc } from "drizzle-orm";
 import { cacheTag } from "next/cache";
+import { addMoney, parseLedgerTotal } from "@/lib/ledger/money";
+import { reduceAnalytics, type Period } from "@/lib/ledger/analytics";
 
 export async function getGroups(userId: string) {
 	"use cache";
@@ -80,14 +82,18 @@ export async function getGroups(userId: string) {
 	]);
 
 	// Map to lookup objects
-	const owedToMe = Object.fromEntries(owedToMeRows.map((r) => [r.groupId, parseFloat(r.total)]));
-	const iOwe = Object.fromEntries(iOweRows.map((r) => [r.groupId, parseFloat(r.total)]));
-	const settledByMe = Object.fromEntries(settledByMeRows.map((r) => [r.groupId, parseFloat(r.total)]));
-	const settledToMe = Object.fromEntries(settledToMeRows.map((r) => [r.groupId, parseFloat(r.total)]));
+	const owedToMe = Object.fromEntries(owedToMeRows.map((r) => [r.groupId, parseLedgerTotal(r.total)]));
+	const iOwe = Object.fromEntries(iOweRows.map((r) => [r.groupId, parseLedgerTotal(r.total)]));
+	const settledByMe = Object.fromEntries(settledByMeRows.map((r) => [r.groupId, parseLedgerTotal(r.total)]));
+	const settledToMe = Object.fromEntries(settledToMeRows.map((r) => [r.groupId, parseLedgerTotal(r.total)]));
 
 	return userGroups.map((g) => ({
 		...g,
-		balance: (owedToMe[g.id] ?? 0) - (settledToMe[g.id] ?? 0) - ((iOwe[g.id] ?? 0) - (settledByMe[g.id] ?? 0)),
+		balance:
+			addMoney(
+				addMoney(owedToMe[g.id] ?? 0, -(settledToMe[g.id] ?? 0)),
+				-addMoney(iOwe[g.id] ?? 0, -(settledByMe[g.id] ?? 0)),
+			) / 100,
 	}));
 }
 
@@ -177,10 +183,10 @@ export async function getGroupHome(groupId: string, userId: string) {
 			.groupBy(settlements.fromUserId),
 	]);
 
-	const theyOweMe = Object.fromEntries(theyOweMeRows.map((r) => [r.userId, parseFloat(r.total)]));
-	const iOweThem = Object.fromEntries(iOweThemRows.map((r) => [r.userId, parseFloat(r.total)]));
-	const iPaidThem = Object.fromEntries(iPaidThemRows.map((r) => [r.userId, parseFloat(r.total)]));
-	const theyPaidMe = Object.fromEntries(theyPaidMeRows.map((r) => [r.userId, parseFloat(r.total)]));
+	const theyOweMe = Object.fromEntries(theyOweMeRows.map((r) => [r.userId, parseLedgerTotal(r.total)]));
+	const iOweThem = Object.fromEntries(iOweThemRows.map((r) => [r.userId, parseLedgerTotal(r.total)]));
+	const iPaidThem = Object.fromEntries(iPaidThemRows.map((r) => [r.userId, parseLedgerTotal(r.total)]));
+	const theyPaidMe = Object.fromEntries(theyPaidMeRows.map((r) => [r.userId, parseLedgerTotal(r.total)]));
 
 	const balances = members
 		.filter((m) => m.id !== userId)
@@ -188,7 +194,11 @@ export async function getGroupHome(groupId: string, userId: string) {
 			userId: m.id,
 			name: m.name ?? "Unknown",
 			image: m.image,
-			net: (theyOweMe[m.id] ?? 0) - (theyPaidMe[m.id] ?? 0) - ((iOweThem[m.id] ?? 0) - (iPaidThem[m.id] ?? 0)),
+			net:
+				addMoney(
+					addMoney(theyOweMe[m.id] ?? 0, -(theyPaidMe[m.id] ?? 0)),
+					-addMoney(iOweThem[m.id] ?? 0, -(iPaidThem[m.id] ?? 0)),
+				) / 100,
 		}))
 		.filter((b) => b.net !== 0);
 
@@ -339,136 +349,61 @@ export async function getGroupTransactions(groupId: string, userId: string) {
 	return { timeline, currentUserId: userId };
 }
 
-function getPeriodStart(period: Period): Date | null {
-	const now = new Date();
-	switch (period) {
-		case "week":
-			return new Date(now.setDate(now.getDate() - 7));
-		case "month":
-			return new Date(now.setMonth(now.getMonth() - 1));
-		case "6months":
-			return new Date(now.setMonth(now.getMonth() - 6));
-		case "year":
-			return new Date(now.setFullYear(now.getFullYear() - 1));
-		case "all":
-			return null;
-	}
-}
-
-export async function getGroupAnalytics(groupId: string, userId: string, period: Period) {
+// The reporting day is an argument so cached rolling periods turn over at Kolkata midnight.
+export async function getGroupAnalytics(groupId: string, userId: string, period: Period, today: string) {
 	"use cache";
 	cacheTag(`group-${groupId}`);
-
-	const membership = await db
-		.select()
-		.from(groupMembers)
-		.where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)))
-		.then((r) => r[0] ?? null);
-
-	if (!membership) throw new Error("Not a member");
-
-	const periodStart = getPeriodStart(period);
-
-	const [allExpenses, allSplits, allMembers] = await Promise.all([
-		db
-			.select({
-				id: expenses.id,
-				amount: expenses.amount,
-				category: expenses.category,
-				paidBy: expenses.paidBy,
-				paidByName: users.name,
-				expenseDate: expenses.expenseDate,
-			})
-			.from(expenses)
-			.innerJoin(users, eq(expenses.paidBy, users.id))
-			.where(
-				and(
-					eq(expenses.groupId, groupId),
-					periodStart ? sql`${expenses.expenseDate} >= ${periodStart.toISOString()}` : undefined,
-				),
-			)
-			.orderBy(expenses.expenseDate),
-
-		db
-			.select({
-				expenseId: expenseSplits.expenseId,
-				userId: expenseSplits.userId,
-				owedAmount: expenseSplits.owedAmount,
-				isSettled: expenseSplits.isSettled,
-			})
-			.from(expenseSplits)
-			.innerJoin(expenses, eq(expenseSplits.expenseId, expenses.id))
-			.where(
-				and(
-					eq(expenses.groupId, groupId),
-					periodStart ? sql`${expenses.expenseDate} >= ${periodStart.toISOString()}` : undefined,
-				),
-			),
-
-		db
-			.select({ id: users.id, name: users.name })
-			.from(groupMembers)
-			.innerJoin(users, eq(groupMembers.userId, users.id))
-			.where(eq(groupMembers.groupId, groupId)),
-	]);
-
-	// Summary
-	const totalSpent = allExpenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
-	const myExpenses = allExpenses.filter((e) => e.paidBy === userId);
-	const youPaid = myExpenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
-	const mySplits = allSplits.filter((s) => s.userId === userId);
-	const yourShare = mySplits.reduce((sum, s) => sum + parseFloat(s.owedAmount), 0);
-
-	// Spending by category
-	const categoryMap: Record<string, number> = {};
-	for (const e of allExpenses) {
-		categoryMap[e.category] = (categoryMap[e.category] ?? 0) + parseFloat(e.amount);
-	}
-	const byCategory = Object.entries(categoryMap).map(([category, amount]) => ({
-		category,
-		amount: parseFloat(amount.toFixed(2)),
-	}));
-
-	// Member contributions (who paid how much)
-	const memberMap: Record<string, { name: string; amount: number }> = {};
-	for (const m of allMembers) memberMap[m.id] = { name: m.id === userId ? "You" : (m.name ?? "Unknown"), amount: 0 };
-	for (const e of allExpenses) {
-		if (memberMap[e.paidBy]) memberMap[e.paidBy].amount += parseFloat(e.amount);
-	}
-	const byMember = Object.values(memberMap).filter((m) => m.amount > 0);
-
-	// Balance over time (cumulative net per day)
-	const splitMap: Record<string, number> = {};
-	for (const s of allSplits) splitMap[s.expenseId] = splitMap[s.expenseId] ?? 0;
-
-	const dailyNet: Record<string, number> = {};
-	for (const e of allExpenses) {
-		const day = e.expenseDate.toISOString().slice(0, 10);
-		const mySplit = allSplits.find((s) => s.expenseId === e.id && s.userId === userId);
-		const myOwed = mySplit ? parseFloat(mySplit.owedAmount) : 0;
-		const iPaid = e.paidBy === userId ? parseFloat(e.amount) : 0;
-		dailyNet[day] = (dailyNet[day] ?? 0) + iPaid - myOwed;
-	}
-
-	// Cumulative
-	let cumulative = 0;
-	const balanceOverTime = Object.entries(dailyNet)
-		.sort(([a], [b]) => a.localeCompare(b))
-		.map(([date, net]) => {
-			cumulative += net;
-			return { date, balance: parseFloat(cumulative.toFixed(2)) };
-		});
-
-	return {
-		summary: { totalSpent, youPaid, yourShare },
-		byCategory,
-		byMember,
-		balanceOverTime,
-		currentUserId: userId,
-	};
+	return db.transaction(
+		async (tx) => {
+			const membership = await tx
+				.select({ id: groupMembers.id })
+				.from(groupMembers)
+				.where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)))
+				.then((rows) => rows[0]);
+			if (!membership) throw new Error("Not a member");
+			const [expenseRows, splitRows, paymentRows] = await Promise.all([
+				tx
+					.select({
+						id: expenses.id,
+						amount: expenses.amount,
+						category: expenses.category,
+						paidBy: expenses.paidBy,
+						paidByName: users.name,
+						expenseDate: expenses.expenseDate,
+					})
+					.from(expenses)
+					.innerJoin(users, eq(expenses.paidBy, users.id))
+					.where(eq(expenses.groupId, groupId)),
+				tx
+					.select({
+						expenseId: expenseSplits.expenseId,
+						userId: expenseSplits.userId,
+						owedAmount: expenseSplits.owedAmount,
+						isSettled: expenseSplits.isSettled,
+					})
+					.from(expenseSplits)
+					.innerJoin(expenses, eq(expenseSplits.expenseId, expenses.id))
+					.where(eq(expenses.groupId, groupId)),
+				tx
+					.select({
+						fromUserId: settlements.fromUserId,
+						toUserId: settlements.toUserId,
+						amount: settlements.amount,
+						settledAt: settlements.settledAt,
+					})
+					.from(settlements)
+					.where(eq(settlements.groupId, groupId)),
+			]);
+			return reduceAnalytics(
+				{ expenses: expenseRows, splits: splitRows, settlements: paymentRows },
+				userId,
+				period,
+				today,
+			);
+		},
+		{ isolationLevel: "repeatable read", accessMode: "read only" },
+	);
 }
-
-export type Period = "week" | "month" | "6months" | "year" | "all";
 
 export async function getNotificationsCache(userId: string) {
 	"use cache";

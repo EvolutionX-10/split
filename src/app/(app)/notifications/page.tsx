@@ -1,3 +1,4 @@
+import { formatReportDate, REPORT_TIME_ZONE } from "@/lib/dates";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { getNotificationsCache } from "@/lib/cache/groups";
@@ -24,7 +25,10 @@ export default async function NotificationsPage() {
 	return (
 		<div className="mx-auto flex max-w-3xl flex-col px-4 pb-6">
 			<div className="mb-6 flex items-center justify-between">
-				<h1 className="text-xl font-semibold">Notifications</h1>
+				<div>
+					<h1 className="text-xl font-semibold">Notifications</h1>
+					<p className="text-muted-foreground mt-1 text-xs">Times shown in {REPORT_TIME_ZONE}</p>
+				</div>
 				{hasUnread && (
 					<form action={markAllRead}>
 						<Button variant="ghost" size="sm" type="submit">
@@ -45,12 +49,12 @@ export default async function NotificationsPage() {
 			) : (
 				<div className="flex flex-col gap-2">
 					{notifs.map((n) => {
-						const date = new Intl.DateTimeFormat("en-IN", {
+						const date = formatReportDate(new Date(n.createdAt), {
 							day: "numeric",
 							month: "short",
 							hour: "2-digit",
 							minute: "2-digit",
-						}).format(new Date(n.createdAt));
+						});
 
 						const content = (
 							<div

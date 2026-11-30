@@ -28,3 +28,6 @@ CI continues to run the financial/auth/replay regressions, TypeScript, and produ
 build. Real-device PWA checks, Google OAuth, and manual screen-reader review remain open.
 Analytics settlement/timezone correctness is the next roadmap step; the chart tables
 present the existing dataset and do not change its calculation semantics.
+
+The subsequent [analytics and date audit](analytics-notes.md) records the settlement,
+period-opening, and timezone fixes after the responsive audit above.

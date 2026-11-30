@@ -1,3 +1,4 @@
+import { formatReportDate } from "@/lib/dates";
 import { getGroupMembersAction } from "@/lib/actions/groups";
 import { notFound } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -44,10 +45,7 @@ export default async function MembersPage({ params }: Props) {
 									{isOwnerMember && <Crown className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
 								</div>
 								<p className="text-muted-foreground text-xs">
-									Joined{" "}
-									{new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(
-										member.joinedAt,
-									)}
+									Joined {formatReportDate(member.joinedAt, { year: "numeric" })}
 								</p>
 							</div>
 						</div>

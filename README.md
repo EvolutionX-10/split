@@ -25,7 +25,7 @@ A responsive progressive web app for splitting expenses with friends. Built with
 
 - Spending breakdown by category (donut chart)
 - Member contribution comparisons (bar chart)
-- Net balance over time (line chart)
+- Outstanding balance over time, including payments and debt from before the selected period
 - Period filters: week, month, 6 months, year, all time
 
 **Notifications**
@@ -184,6 +184,34 @@ and migration tests in disposable schemas.
 Responsive UI validation and screenshots are recorded in
 [`docs/audit/2026-11-30/responsive-report.json`](docs/audit/2026-11-30/responsive-report.json).
 The report distinguishes Chromium checks from real-device, OAuth, and screen-reader coverage.
+
+### Dates and analytics
+
+Expense entry uses the device timezone shown beside the date field. An untouched default
+preserves the original instant, including milliseconds and a repeated daylight-saving
+hour. An edited nonexistent clock time is rejected; an edited repeated time uses the
+earlier occurrence. Requests must contain a Date or an ISO timestamp with `Z`/an explicit
+offset. Offset-free date strings are rejected by the server.
+
+Ledger dates, notification times, and analytics days use **Asia/Kolkata**, shown in the UI.
+Week includes today and the preceding six calendar days. Month, 6M, and Year start on the
+same calendar day 1/6/12 months earlier, clamped at month end. Spending summaries count
+expenses from that start; outstanding balances carry forward earlier active shares and
+payments. Payments change debt, not spending. Amount calculations use integer paise.
+
+Future-dated expenses remain included, matching recorded balances, with an explicit
+notice and an extended chart end date. Old `isSettled` shares stay excluded from
+outstanding debt, matching existing balance semantics; a notice explains that their
+earlier settlement timing is not reconstructed. Former payers remain in spending totals.
+No historical allocations, dates, or settlement flags are rewritten. Existing expenses
+created with the old UTC/local input bug cannot be safely corrected without their original
+intent/timezone; review those separately if needed.
+
+Analytics read expenses, shares, and payments in one read-only repeatable-read snapshot.
+The current reporting day participates in the cache key, and the action rechecks live
+membership before reading a cached result. `bun run benchmark:analytics` compares the old
+nested chart lookup with the indexed reducer. These local calculation timings exclude
+queries, transport, and rendering; they are not field performance or a CI timing gate.
 
 ### Ledger preflight and membership migration
 
