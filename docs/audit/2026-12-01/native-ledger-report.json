@@ -1,0 +1,73 @@
+{
+	"date": "2026-12-01",
+	"timezone": "Asia/Calcutta",
+	"baseCommit": "f7efe37467e5dfd935042a7ea6ef14a3427e011c",
+	"scope": "Partial N0: pure Swift and Kotlin calculation/date libraries, without mobile UI or identity/native API changes",
+	"sharedCorpus": {
+		"path": "fixtures/ledger-v1.json",
+		"sha256": "4f9f91d6c275e813c577d74a55480035e3ceb69ad28a517b6aaf72f7c1cedf9c",
+		"splitVectors": 20,
+		"instantVectors": 5,
+		"consumers": ["TypeScript", "Swift", "Kotlin"],
+		"expectations": "Unmodified literal JSON constants; no copied fixture file"
+	},
+	"swift": {
+		"toolchain": "Swift6.2.1",
+		"platform": "x86_64-unknown-linux-gnu, Ubuntu22.04 container",
+		"image": "swift@sha256:2fece3b60e06c190ed4c2b8c855f0717db88f31999b0f11ba62e559502da0302",
+		"xctestMethods": 15,
+		"failures": 0,
+		"corpusVectorsCovered": 25,
+		"releaseBuild": "passed",
+		"dependencyPolicy": "No external Swift package dependencies",
+		"execution": "Rootless Docker, task UID/GID, runtime network disabled, source-only temporary staging, module caches under container/tmp"
+	},
+	"kotlin": {
+		"compiler": "Kotlin2.2.21",
+		"gradle": "8.14.3",
+		"gradleDistributionSha256": "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531",
+		"localRuntime": "OpenJDK21.0.13",
+		"jvmClassMajor": 61,
+		"jvmTarget": 17,
+		"mainClassesChecked": 16,
+		"junitTests": 39,
+		"failures": 0,
+		"corpusVectorsCovered": 25,
+		"jarBuild": "passed",
+		"fixturePathOverride": "passed",
+		"dependencyPolicy": "Explicit versions, dependency locks, SHA256 verification metadata; clean test run with strict verification"
+	},
+	"coverage": [
+		"Integer-only currency allocation and checked backend-safe aggregate bounds",
+		"Equal/percentage/exact splits with original order and zero shares",
+		"Conservation and per-ID permutation invariance, 100/101 participants and maximum products",
+		"Canonical minor strings and exact UTF16 equality/tie order including composed/decomposed and supplementary Unicode IDs",
+		"Strict UTC millisecond transport parsing, separate explicit-offset normalization, leap/calendar/offset/UTC year bounds",
+		"Pre-epoch milliseconds, historical Kolkata offsets and report day rollover"
+	],
+	"website": {
+		"testsPassed": 257,
+		"testFiles": 9,
+		"failures": 0,
+		"expectCalls": 146367,
+		"frozenInstall": "passed; root dependencies/lock unchanged",
+		"typecheck": "passed",
+		"contractDrift": "passed",
+		"productionBuild": "passed",
+		"productionPublicBrowser": {
+			"browser": "156.0.8078.79",
+			"checks": ["Landing and login return200", "Signed-out dashboard redirects to login"],
+			"errors": []
+		}
+	},
+	"review": "Independent source review found no actionable issue",
+	"limitations": [
+		"No Xcode/iOS SDK build, simulator, SwiftUI target or signed iOS app",
+		"No Android SDK/AGP/ART build, Compose UI, APK or physical-device performance evidence",
+		"Linux/JVM test execution and release artifacts do not prove frame rate, launch time, memory or phone math latency",
+		"Full wire DTO/version/ID validation, authorization, receipts, storage, queues and native authentication remain at future adapters/services",
+		"Explicit-offset normalization is limited to millisecond precision, not legacy arbitrary-submillisecond coercion",
+		"Timezone behavior depends on platform IANA data; dedicated historical/current boundary controls are included",
+		"Staging identity configuration remains unavailable; no production auth/database/backend change was made"
+	]
+}

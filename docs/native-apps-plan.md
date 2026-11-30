@@ -25,6 +25,12 @@ Prove the same small financial workflow on both native platforms before implemen
 every web feature. Web improvements can continue during that work. Aim for a coordinated
 first public launch, while allowing each platform to ship fixes independently afterward.
 
+Implementation progress: [native calculation libraries](../packages/README.md) now
+exist under `packages/ledger-swift` and `packages/ledger-kotlin`, consuming the shared
+financial/date corpus. They are partial N0 work with Linux/JVM build evidence, not
+SwiftUI/Compose applications or a completed identity/native API gate. The web app has
+not moved; staging authentication still awaits configuration and acceptance.
+
 ## What the repository already provides
 
 The current app has a useful financial foundation:

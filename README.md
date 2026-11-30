@@ -375,7 +375,10 @@ The first [service and command foundation](docs/api-foundation.md) is implemente
 web expense/payment actions call shared principal-based ledger services, and a draft
 v1 command adapter has a generated JSON Schema (`bun run check:contracts`). The
 [portable ledger specification](docs/ledger-spec.md) supplies 25 shared financial/date
-fixtures for future Swift/Kotlin consumers. Existing receipts and queued web formats
+fixtures consumed by TypeScript and the [native calculation libraries](packages/README.md).
+Swift and Kotlin implement checked allocation and UTC/report dates with independent
+builds and CI; native screens, authentication and device performance remain open.
+Existing receipts and queued web formats
 retain their original normalization. No public native HTTP/token endpoint is enabled.
 
 [A0 authentication evidence](docs/authentication-spike.md) records the current
