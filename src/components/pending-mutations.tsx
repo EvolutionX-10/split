@@ -90,10 +90,10 @@ export default function PendingMutations({ groupId }: { groupId?: string }) {
 					{item.error && <p className="text-sm">{messages[item.error] || "Review this saved change."}</p>}
 					{item.status !== "syncing" && (
 						<div className="mt-2 flex gap-4">
-							<button onClick={() => void retry(item.id)} className="underline">
+							<button onClick={() => void retry(item.id)} className="min-h-11 min-w-11 underline">
 								Retry
 							</button>
-							<button onClick={() => void discard(item.id)} className="underline">
+							<button onClick={() => void discard(item.id)} className="min-h-11 min-w-11 underline">
 								Discard
 							</button>
 						</div>

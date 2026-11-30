@@ -7,7 +7,7 @@ export default function DashboardLoading() {
 				<Skeleton className="h-7 w-32" />
 				<Skeleton className="h-9 w-20 rounded-lg" />
 			</div>
-			<div className="flex flex-col gap-3">
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 				{[1, 2, 3].map((i) => (
 					<div key={i} className="border-border bg-card flex items-center gap-4 rounded-2xl border p-4">
 						<Skeleton className="h-12 w-12 shrink-0 rounded-xl" />

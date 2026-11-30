@@ -14,8 +14,8 @@ export default async function InvitePage({ params }: Props) {
 
 	if (!group) {
 		return (
-			<main className="flex min-h-screen items-center justify-center px-6">
-				<div className="text-center">
+			<main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center px-6">
+				<div className="w-full min-w-0 text-center break-words">
 					<p className="text-lg font-semibold">Invalid invite</p>
 					<p className="text-muted-foreground mt-1 text-sm">This link is invalid or has expired.</p>
 				</div>
@@ -29,7 +29,7 @@ export default async function InvitePage({ params }: Props) {
 	}
 
 	return (
-		<main className="flex min-h-screen flex-col items-center justify-center px-6">
+		<main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center px-6">
 			<div className="flex w-full max-w-sm flex-col items-center gap-6">
 				{/* Group avatar */}
 				<div
@@ -39,7 +39,7 @@ export default async function InvitePage({ params }: Props) {
 					{group.name.charAt(0).toUpperCase()}
 				</div>
 
-				<div className="text-center">
+				<div className="w-full min-w-0 text-center break-words">
 					<p className="text-muted-foreground mb-1 text-xs tracking-widest uppercase">You're invited to</p>
 					<h1 className="text-2xl font-bold">{group.name}</h1>
 					{group.description && <p className="text-muted-foreground mt-1 text-sm">{group.description}</p>}

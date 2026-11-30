@@ -24,15 +24,19 @@ export default function GroupHeader({ group, isOwner }: Props) {
 	const router = useRouter();
 
 	return (
-		<div className="flex items-center gap-3 px-4 pt-4 pb-4" style={{ backgroundColor: group.accentColor + "10" }}>
+		<div
+			className="flex flex-wrap items-center gap-3 px-4 pt-4 pb-4"
+			style={{ backgroundColor: group.accentColor + "10" }}
+		>
 			<button
 				onClick={() => router.push("/dashboard")}
-				className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-black/10"
+				aria-label="Back to groups"
+				className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-black/10"
 			>
 				<ArrowLeft className="h-5 w-5" />
 			</button>
 
-			<div className="flex min-w-0 flex-1 items-center gap-3">
+			<div className="flex min-w-[calc(100%-4rem)] flex-1 items-center gap-3 sm:min-w-0">
 				<div
 					className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold text-white"
 					style={{ backgroundColor: group.accentColor }}
@@ -40,12 +44,12 @@ export default function GroupHeader({ group, isOwner }: Props) {
 					{group.name.charAt(0).toUpperCase()}
 				</div>
 				<div className="min-w-0">
-					<h1 className="truncate font-semibold">{group.name}</h1>
+					<h1 className="font-semibold break-words">{group.name}</h1>
 					{group.description && <p className="text-muted-foreground truncate text-xs">{group.description}</p>}
 				</div>
 			</div>
 
-			<div className="flex shrink-0 items-center gap-1">
+			<div className="ml-auto flex shrink-0 items-center gap-1">
 				<InviteSheet
 					groupId={group.id}
 					groupName={group.name}
@@ -54,7 +58,10 @@ export default function GroupHeader({ group, isOwner }: Props) {
 				/>
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<button className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-black/10">
+						<button
+							aria-label="Group options"
+							className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-black/10"
+						>
 							<MoreVertical className="h-5 w-5" />
 						</button>
 					</DropdownMenuTrigger>

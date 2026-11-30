@@ -2,10 +2,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AnalyticsLoading() {
 	return (
-		<div className="flex flex-col gap-6 px-4 py-4 pb-24">
-			<Skeleton className="h-10 w-full rounded-xl" />
+		<div className="grid grid-cols-1 gap-6 px-4 py-6 xl:grid-cols-2">
+			<Skeleton className="h-10 w-full rounded-xl xl:col-span-2" />
 
-			<div className="grid grid-cols-3 gap-3">
+			<div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-3 xl:col-span-2">
 				{[1, 2, 3].map((i) => (
 					<div key={i} className="border-border bg-card flex flex-col gap-2 rounded-xl border px-3 py-3">
 						<Skeleton className="h-3 w-16" />

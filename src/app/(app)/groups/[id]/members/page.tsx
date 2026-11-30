@@ -23,7 +23,7 @@ export default async function MembersPage({ params }: Props) {
 				{members.length} member{members.length !== 1 ? "s" : ""}
 			</p>
 
-			<div className="flex flex-col gap-2">
+			<div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
 				{members.map((member) => {
 					const isMe = member.id === currentUserId;
 					const isOwnerMember = member.role === "owner";

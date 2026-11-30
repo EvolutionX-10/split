@@ -4,7 +4,6 @@ import "./globals.css";
 import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { Suspense } from "react";
-import MobileOnly from "@/components/providers/mobile-only";
 import FunkyLoader from "@/components/funky-loader";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -13,8 +12,6 @@ export const viewport: Viewport = {
 	themeColor: "#09090b",
 	width: "device-width",
 	initialScale: 1,
-	maximumScale: 1,
-	userScalable: false,
 };
 
 export const metadata: Metadata = {
@@ -36,9 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 		<html lang="en" className={cn("dark font-sans", inter.variable)}>
 			<body>
 				<PWAProvider>
-					<MobileOnly>
-						<Suspense fallback={<FunkyLoader />}>{children}</Suspense>
-					</MobileOnly>
+					<a href="#main-content" className="skip-link">
+						Skip to content
+					</a>
+					<Suspense fallback={<FunkyLoader />}>{children}</Suspense>
 				</PWAProvider>
 			</body>
 		</html>

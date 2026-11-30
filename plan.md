@@ -117,7 +117,40 @@ and request IDs cannot write; reload old tabs. Retain receipts to protect delaye
 Production data has not been inspected or modified. README documents legacy recovery
 and the reduced offline page-caching behavior explicitly.
 
-**Still open:** responsive layouts, analytics/timezone improvements, complete scoped
+### Responsive workspace and accessibility — 30 November 2026
+
+- [x] Remove the root desktop gate and phone-width shell. Keep bottom navigation below
+      640px, introduce a tablet rail from 640px and a 240px sidebar from 1024px, and let
+      document scrolling accommodate zoom and changing viewport heights.
+- [x] Add dashboard/member grids, a wide-screen expense/balance layout, bounded expense
+      forms, analytics grids, and matching loading/error states. Group actions remain
+      in normal flow; expense submission uses document flow and navigation/safe-area spacing.
+- [x] Recompose the landing page into text beside a legible example with no overlapping
+      amounts. Login, invitations, account verification, and the offline fallback all
+      work without a desktop blocker. Remove the PWA portrait orientation restriction.
+- [x] Share a single Radix dialog tree across group creation, invitations, and payments.
+      CSS changes a bottom sheet to a centered dialog at 640px without remounting fields.
+      Add explicit close/copy/back names, payment/date labels, pressed/current states,
+      visible focus, a skip link, larger controls, and recoverable clipboard errors.
+- [x] Enable browser zoom, add chart data tables, remove the looping full-screen loader,
+      disable chart entrance animations, and respect reduced motion globally.
+
+Validation: **121 existing regression tests passed**, plus TypeScript, a production
+build, and frozen-lockfile installation. Chromium layout, interaction, zoom, and
+accessibility results and screenshots are recorded in the
+[responsive report](docs/audit/2026-11-30/responsive-report.json). Fixtures use standard
+database sessions in disposable local Postgres; production authentication is unchanged.
+Long unbroken names, maximum individual amounts, 0/1/50 groups, and 51 group members
+were exercised. Browser checks exposed and fixed invitation/member/notification reflow
+and debt-label contrast issues. Actual browser zoom was checked at 200% and 400%, not
+only simulated with device scale. No production data or schema changed in this step.
+
+Limits: Chromium automation does not establish iOS/Android PWA or virtual-keyboard
+behavior. Real-device and manual screen-reader checks, field performance measurements,
+and analytics/timezone correctness remain open. Offline reloads still show a public
+fallback; this PR does not add account snapshots.
+
+**Still open:** analytics/timezone improvements, complete scoped
 offline snapshots, and the feature backlog. The audit below describes the original
 revision; the progress sections above record subsequent fixes.
 
@@ -216,15 +249,15 @@ Desktop group-page sketch:
 *Cross-group activity is a later feature, not an existing route.
 ```
 
-- [ ] Replace `MobileOnly`; rebuild `(app)/layout.tsx`, `bottom-nav.tsx`, public pages,
+- [x] Replace `MobileOnly`; rebuild `(app)/layout.tsx`, `bottom-nav.tsx`, public pages,
       group tabs, fixed action positions, offline banners, and loading/error states together.
-- [ ] Use one primary `main`, a skip link, labeled navigation, and `aria-current`.
+- [x] Use one primary `main`, a skip link, labeled navigation, and `aria-current`.
       Give add/copy icon buttons accessible names; associate form labels with inputs.
-- [ ] Use the existing Dialog/Drawer primitives for a shared responsive form container;
+- [x] Use the existing Dialog/Drawer primitives for a shared responsive form container;
       preserve focus, draft values, Escape/Back behavior, and return focus to the trigger.
-- [ ] Add a desktop landing composition with text beside a legible app preview and a
+- [x] Add a desktop landing composition with text beside a legible app preview and a
       feature grid. Avoid overlapping monetary values in the phone preview.
-- [ ] Enable zoom; verify 320 CSS-pixel reflow and 200%/400% zoom. Use 44px touch targets
+- [x] Enable zoom; verify 320 CSS-pixel reflow and 200%/400% zoom. Use 44px touch targets
       as the project goal, and meet WCAG's 24px minimum/spacing rules where applicable.
       See [reflow][reflow] and [target size][targets].
 - [ ] Validate long names, large amounts, 0/1/50 groups, empty charts, offline banners,

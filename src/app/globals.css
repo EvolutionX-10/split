@@ -129,64 +129,54 @@
 	}
 }
 
-/* Funky loader keyframes */
-@keyframes coin-bounce {
-	0%,
-	100% {
-		transform: translateY(0) rotate(0deg);
-	}
-	30% {
-		transform: translateY(-22px) rotate(-12deg);
-	}
-	60% {
-		transform: translateY(0) rotate(8deg);
-	}
-	80% {
-		transform: translateY(-8px) rotate(-4deg);
+.skip-link {
+	position: fixed;
+	top: 0.5rem;
+	left: 0.5rem;
+	z-index: 100;
+	padding: 0.75rem 1rem;
+	background: #6366f1;
+	color: white;
+	border-radius: 0.5rem;
+	transform: translateY(-200%);
+}
+.skip-link:focus {
+	transform: translateY(0);
+}
+:where(a, button, input, select, summary):focus-visible {
+	outline: 2px solid #a5b4fc;
+	outline-offset: 3px;
+}
+html {
+	scroll-padding-bottom: 7rem;
+}
+.workspace-nav {
+	padding-bottom: env(safe-area-inset-bottom);
+}
+.responsive-dialog {
+	inset-inline: 0;
+	bottom: 0;
+	max-height: calc(100dvh - 1rem);
+	padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+	.responsive-dialog {
+		inset-inline: auto;
+		left: 50%;
+		top: 50%;
+		bottom: auto;
+		width: min(32rem, calc(100vw - 3rem));
+		max-height: calc(100dvh - 3rem);
+		transform: translate(-50%, -50%);
 	}
 }
-
-@keyframes receipt {
-	0% {
-		transform: translateY(40px) scaleY(0.3);
-		opacity: 0;
-	}
-	30% {
-		transform: translateY(0) scaleY(1);
-		opacity: 1;
-	}
-	70% {
-		transform: translateY(0) scaleY(1);
-		opacity: 1;
-	}
-	100% {
-		transform: translateY(-10px) scaleY(0.95);
-		opacity: 0;
-	}
-}
-
-@keyframes slide-bar {
-	0% {
-		width: 0;
-		left: 0;
-	}
-	50% {
-		width: 70%;
-		left: 15%;
-	}
-	100% {
-		width: 0;
-		left: 100%;
-	}
-}
-
-@keyframes text-pop {
-	0% {
-		transform: translateY(12px);
-		opacity: 0;
-	}
-	100% {
-		transform: translateY(0);
-		opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }

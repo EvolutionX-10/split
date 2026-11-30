@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/responsive-dialog";
 import QRCode from "react-qr-code";
 
 type Props = {
@@ -15,30 +15,41 @@ type Props = {
 
 export default function InviteSheet({ groupId, groupName, accentColor, inviteToken }: Props) {
 	const [copied, setCopied] = useState(false);
+	const [error, setError] = useState("");
 	const inviteUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invite/${inviteToken}`;
 
 	async function handleCopy() {
-		await navigator.clipboard.writeText(inviteUrl);
-		setCopied(true);
-		setTimeout(() => setCopied(false), 2000);
+		try {
+			setError("");
+			await navigator.clipboard.writeText(inviteUrl);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+		} catch {
+			setError("Could not copy the link. Check clipboard permissions and try again.");
+		}
 	}
 
 	async function handleShare() {
-		if (navigator.share) {
-			await navigator.share({
-				title: `Join ${groupName} on Split`,
-				text: `You've been invited to join ${groupName}. Click to accept:`,
-				url: inviteUrl,
-			});
-		} else {
-			handleCopy();
+		try {
+			if (navigator.share) {
+				await navigator.share({
+					title: `Join ${groupName} on Split`,
+					text: `You've been invited to join ${groupName}. Click to accept:`,
+					url: inviteUrl,
+				});
+			} else {
+				await handleCopy();
+			}
+		} catch (error) {
+			if (!(error instanceof DOMException && error.name === "AbortError"))
+				setError("Could not share the link. Try copying it instead.");
 		}
 	}
 
 	return (
 		<Drawer>
 			<DrawerTrigger asChild>
-				<Button variant="outline" size="sm">
+				<Button variant="outline" size="sm" className="min-h-11">
 					<Share2 className="h-4 w-4" />
 					Invite
 				</Button>
@@ -57,7 +68,11 @@ export default function InviteSheet({ groupId, groupName, accentColor, inviteTok
 					{/* URL pill */}
 					<div className="border-border bg-muted flex w-full items-center gap-2 rounded-xl border px-4 py-3">
 						<p className="text-muted-foreground flex-1 truncate text-sm">{inviteUrl}</p>
-						<button onClick={handleCopy} className="shrink-0">
+						<button
+							aria-label="Copy invite link"
+							onClick={handleCopy}
+							className="flex size-11 shrink-0 items-center justify-center"
+						>
 							{copied ? (
 								<Check className="h-4 w-4 text-emerald-500" />
 							) : (
@@ -66,6 +81,16 @@ export default function InviteSheet({ groupId, groupName, accentColor, inviteTok
 						</button>
 					</div>
 
+					{copied && (
+						<p role="status" className="text-sm">
+							Invite link copied
+						</p>
+					)}
+					{error && (
+						<p role="alert" className="text-destructive text-sm">
+							{error}
+						</p>
+					)}
 					{/* Actions */}
 					<div className="flex w-full gap-3">
 						<Button variant="outline" className="flex-1" onClick={handleCopy}>

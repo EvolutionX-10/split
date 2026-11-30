@@ -27,7 +27,7 @@ export default async function TransactionsPage({ params }: Props) {
 	}
 
 	return (
-		<div className="flex flex-col px-4 py-4">
+		<div className="mx-auto flex max-w-3xl flex-col px-4 py-4">
 			<div className="relative flex flex-col gap-0">
 				{timeline.map((item, index) => {
 					const isMe = item.actorId === currentUserId;
@@ -65,7 +65,7 @@ export default async function TransactionsPage({ params }: Props) {
 
 							{/* Content */}
 							<div className="min-w-0 flex-1 pt-1">
-								<p className="text-sm leading-snug font-medium">
+								<p className="text-sm leading-snug font-medium break-words">
 									{item.type === "expense" && (
 										<>
 											{actorLabel} paid <span className="text-foreground">₹{item.amount?.toFixed(2)}</span> for{" "}

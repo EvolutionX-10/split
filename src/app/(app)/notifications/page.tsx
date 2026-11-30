@@ -22,7 +22,7 @@ export default async function NotificationsPage() {
 	const hasUnread = notifs.some((n) => !n.isRead);
 
 	return (
-		<div className="flex flex-col px-4 pb-6">
+		<div className="mx-auto flex max-w-3xl flex-col px-4 pb-6">
 			<div className="mb-6 flex items-center justify-between">
 				<h1 className="text-xl font-semibold">Notifications</h1>
 				{hasUnread && (
@@ -62,7 +62,7 @@ export default async function NotificationsPage() {
 									{TYPE_ICONS[n.type] ?? <Bell className="h-5 w-5" />}
 								</div>
 								<div className="min-w-0 flex-1">
-									<p className="text-sm font-medium">{n.message}</p>
+									<p className="text-sm font-medium break-words">{n.message}</p>
 									<p className="text-muted-foreground mt-0.5 text-xs">{date}</p>
 								</div>
 								{!n.isRead && <div className="mt-2 h-2 w-2 shrink-0 rounded-full bg-indigo-400" />}
