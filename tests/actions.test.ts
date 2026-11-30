@@ -428,18 +428,16 @@ describe("principal services and portable commands", () => {
 		async (fixture) => {
 			expect(createHash("sha256").update(fixture.canonicalJson).digest("hex")).toBe(fixture.payloadHash);
 			if (fixture.kind === "add_expense") {
-				await db
-					.insert(expenses)
-					.values({
-						id: fixture.entityId,
-						groupId,
-						paidBy: "alice",
-						amount: "10.00",
-						description: "Dinner",
-						category: "food",
-						splitType: "equal",
-						expenseDate: new Date("2026-11-30T18:29:59.123Z"),
-					});
+				await db.insert(expenses).values({
+					id: fixture.entityId,
+					groupId,
+					paidBy: "alice",
+					amount: "10.00",
+					description: "Dinner",
+					category: "food",
+					splitType: "equal",
+					expenseDate: new Date("2026-11-30T18:29:59.123Z"),
+				});
 				await db
 					.insert(expenseSplits)
 					.values(["bob", "alice"].map((userId) => ({ expenseId: fixture.entityId, userId, owedAmount: "5.00" })));
@@ -449,15 +447,13 @@ describe("principal services and portable commands", () => {
 					.values({ id: fixture.entityId, groupId, fromUserId: "alice", toUserId: "bob", amount: "10.00" });
 			}
 			const parsed = JSON.parse(fixture.canonicalJson);
-			await db
-				.insert(mutationReceipts)
-				.values({
-					ownerId: "alice",
-					mutationId: parsed.mutationId,
-					kind: fixture.kind as "add_expense" | "settle_up",
-					entityId: fixture.entityId,
-					payloadHash: fixture.payloadHash,
-				});
+			await db.insert(mutationReceipts).values({
+				ownerId: "alice",
+				mutationId: parsed.mutationId,
+				kind: fixture.kind as "add_expense" | "settle_up",
+				entityId: fixture.entityId,
+				payloadHash: fixture.payloadHash,
+			});
 			const original = await db.select().from(mutationReceipts);
 			const execute = (input: unknown) =>
 				fixture.kind === "add_expense"
