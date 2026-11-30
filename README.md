@@ -371,6 +371,17 @@ password setup, and passkeys on the same existing account, including recovery an
 native sign-in. Current production authentication remains Google-only. The first step
 is an authority/domain/account-migration proof before adding or replacing login methods.
 
+The first [service and command foundation](docs/api-foundation.md) is implemented:
+web expense/payment actions call shared principal-based ledger services, and a draft
+v1 command adapter has a generated JSON Schema (`bun run check:contracts`). The
+[portable ledger specification](docs/ledger-spec.md) supplies 25 shared financial/date
+fixtures for future Swift/Kotlin consumers. Existing receipts and queued web formats
+retain their original normalization. No public native HTTP/token endpoint is enabled.
+
+[A0 authentication evidence](docs/authentication-spike.md) records the current
+Auth.js constraints, candidate authority proof, migration preflight, and remaining
+real-provider/domain/device checks. A0/N0 are still partially complete.
+
 ## License
 
 MIT

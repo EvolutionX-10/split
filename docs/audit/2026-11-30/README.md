@@ -34,3 +34,8 @@ period-opening, and timezone fixes after the responsive audit above.
 
 The subsequent [expense search audit](search-notes.md) records pagination, filters,
 authorization, offline limits, and indexed query measurements.
+
+The [native foundation report](native-foundation-report.json) records the subsequent
+shared-service extraction, draft command/portable fixtures, frozen receipt compatibility,
+and production-browser expense/payment/offline smoke checks. This does not establish
+native authentication, builds or device performance.

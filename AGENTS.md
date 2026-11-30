@@ -126,3 +126,10 @@ Keep each PR focused and update completed roadmap items with actual validation e
 - Native clients require a supported API/auth boundary; do not reuse browser Server
   Action transport or embed privileged credentials in a client. Record actual macOS/
   Android toolchain and device evidence before claiming native build/performance support.
+- Expense/payment writes belong in `src/lib/server/ledger-service.ts`; adapters supply
+  a verified internal principal and database dependency, then invalidate caches after
+  commit. A principal's shape alone is not authentication. Do not expose it as client input.
+- Read `docs/api-foundation.md` before extending the draft v1 commands. Run
+  `bun run check:contracts` after contract changes and consume `fixtures/ledger-v1.json`
+  in future native ports. Keep frozen legacy receipt examples and replay normalization
+  compatible; never re-encode an old intent or replace its ID to evade a conflict.

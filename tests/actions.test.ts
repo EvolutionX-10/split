@@ -7,6 +7,10 @@ import * as appSchema from "@/db/schema/app";
 import * as authSchema from "@/db/schema/auth";
 import type { AddExpenseInput } from "@/lib/actions/expenses";
 import { calculateSplits } from "@/lib/ledger/splits";
+import { createHash } from "node:crypto";
+import legacyReceipts from "../fixtures/receipts-v0.json";
+import type { Principal } from "@/lib/server/principal";
+import type { LedgerCommandV1 } from "@/lib/contracts/ledger-v1";
 
 // Never fall back to DATABASE_URL or the app's .env.local connection.
 const testUrl = process.env.TEST_DATABASE_URL;
@@ -36,6 +40,8 @@ mock.module("server-only", () => ({}));
 
 const { addExpense } = await import("@/lib/actions/expenses");
 const { settleUp } = await import("@/lib/actions/settlements");
+const { addExpenseForPrincipal, settleUpForPrincipal } = await import("@/lib/server/ledger-service");
+const { executeLedgerCommandV1 } = await import("@/lib/server/ledger-command-v1");
 const notificationActions = await import("@/lib/actions/notifications");
 const { sendReminder, markRead, markAllRead } = notificationActions;
 const { acceptInvite } = await import("@/lib/actions/invite");
@@ -300,6 +306,174 @@ beforeEach(async () => {
 		]);
 	currentUserId = "alice";
 	updateTag.mockClear();
+});
+
+describe("principal services and portable commands", () => {
+	const principal = { userId: "alice" };
+	const dependencies = { db };
+	const portableExpense = (overrides = {}): LedgerCommandV1 => ({
+		version: 1,
+		kind: "add_expense",
+		ownerId: "alice",
+		mutationId: crypto.randomUUID(),
+		groupId,
+		currency: "INR",
+		amountMinor: "1001",
+		description: "Dinner",
+		category: "food",
+		paidBy: "alice",
+		expenseDate: "2026-11-30T18:29:59.123Z",
+		splitType: "equal",
+		splits: [{ userId: "bob" }, { userId: "alice" }],
+		...overrides,
+	});
+
+	test.each([null, { userId: "" }, { ownerId: "alice" }])(
+		"malformed internal principal is rejected: %j",
+		async (invalid) => {
+			await expect(addExpenseForPrincipal(invalid as unknown as Principal, expense(), dependencies)).rejects.toThrow(
+				"Unauthorized",
+			);
+			await expect(settleUpForPrincipal(invalid as unknown as Principal, payment(), dependencies)).rejects.toThrow(
+				"Unauthorized",
+			);
+			await expectNoWrites();
+		},
+	);
+	test("a trusted adapter supplies identity independently of the web session", async () => {
+		currentUserId = null;
+		const created = await addExpenseForPrincipal(principal, expense({ ownerId: "alice" }), dependencies);
+		expect(created.paidBy).toBe("alice");
+		expect(await db.select().from(mutationReceipts)).toHaveLength(1);
+		expect(updateTag).not.toHaveBeenCalled();
+	});
+	test("an owner in the command cannot override the verified principal", async () => {
+		await expect(executeLedgerCommandV1({ userId: "bob" }, portableExpense(), dependencies)).rejects.toMatchObject({
+			code: "account",
+		});
+		await expectNoWrites();
+	});
+	test.each([
+		{ userId: "outsider", changes: { ownerId: "outsider" } },
+		{ userId: "alice", changes: { paidBy: "outsider" } },
+		{ userId: "alice", changes: { splits: [{ userId: "outsider" }] } },
+	])("command services enforce live group membership %j", async ({ userId, changes }) => {
+		await expect(executeLedgerCommandV1({ userId }, portableExpense(changes), dependencies)).rejects.toThrow(
+			"Not a member",
+		);
+		await expectNoWrites();
+	});
+	test("v1 and the web action share one receipt under concurrent retry", async () => {
+		const command = portableExpense();
+		const legacy = expense({
+			mutationId: command.mutationId,
+			amount: "10.01",
+			splits: [{ userId: "bob" }, { userId: "alice" }],
+			expenseDate: new Date("2026-11-30T18:29:59.123Z"),
+		});
+		const [web, portable] = await Promise.all([
+			addExpense(legacy),
+			executeLedgerCommandV1(principal, command, dependencies),
+		]);
+		expect(portable.acknowledgement).toEqual({ version: 1, status: "committed", kind: "add_expense", id: web.id });
+		expect(portable.affectedGroupId).toBe(groupId);
+		expect(await db.select().from(expenses)).toHaveLength(1);
+		expect(await db.select().from(mutationReceipts)).toHaveLength(1);
+		expect((await db.select().from(expenseSplits)).map((s) => [s.userId, s.owedAmount])).toEqual([
+			["bob", "5.00"],
+			["alice", "5.01"],
+		]);
+	});
+	test("a removed member cannot retry an acknowledged v1 command", async () => {
+		const command = portableExpense();
+		await executeLedgerCommandV1(principal, command, dependencies);
+		await db.delete(groupMembers).where(eq(groupMembers.userId, "alice"));
+		await expect(executeLedgerCommandV1(principal, command, dependencies)).rejects.toThrow("Not a member");
+		expect(await db.select().from(expenses)).toHaveLength(1);
+		expect(updateTag).not.toHaveBeenCalled();
+	});
+	test("receipt failure gives no acknowledgement or partial v1 write", async () => {
+		const command = portableExpense();
+		await withRejectedInsert("mutation_receipts", async () => {
+			await expect(executeLedgerCommandV1(principal, command, dependencies)).rejects.toThrow();
+			await expectNoWrites();
+		});
+		expect((await executeLedgerCommandV1(principal, command, dependencies)).acknowledgement.status).toBe("committed");
+	});
+	test("v1 payment policy and retries match the web action", async () => {
+		const command = {
+			version: 1,
+			kind: "settle_up",
+			ownerId: "carol",
+			mutationId: crypto.randomUUID(),
+			groupId,
+			currency: "INR",
+			amountMinor: "1001",
+			fromUserId: "alice",
+			toUserId: "bob",
+		};
+		await expect(executeLedgerCommandV1({ userId: "carol" }, command, dependencies)).rejects.toThrow(
+			"Only a payment participant",
+		);
+		await expectNoWrites();
+		command.ownerId = "alice";
+		const first = await executeLedgerCommandV1(principal, command, dependencies);
+		const retry = await settleUp(payment({ mutationId: command.mutationId, amount: "10.01" }));
+		expect(first.acknowledgement.id).toBe(retry.id);
+		expect(await db.select().from(settlements)).toHaveLength(1);
+		expect(await db.select().from(mutationReceipts)).toHaveLength(1);
+	});
+	test.each(legacyReceipts.receipts)(
+		"frozen pre-extraction $kind receipts replay without rehashing history",
+		async (fixture) => {
+			expect(createHash("sha256").update(fixture.canonicalJson).digest("hex")).toBe(fixture.payloadHash);
+			if (fixture.kind === "add_expense") {
+				await db
+					.insert(expenses)
+					.values({
+						id: fixture.entityId,
+						groupId,
+						paidBy: "alice",
+						amount: "10.00",
+						description: "Dinner",
+						category: "food",
+						splitType: "equal",
+						expenseDate: new Date("2026-11-30T18:29:59.123Z"),
+					});
+				await db
+					.insert(expenseSplits)
+					.values(["bob", "alice"].map((userId) => ({ expenseId: fixture.entityId, userId, owedAmount: "5.00" })));
+			} else {
+				await db
+					.insert(settlements)
+					.values({ id: fixture.entityId, groupId, fromUserId: "alice", toUserId: "bob", amount: "10.00" });
+			}
+			const parsed = JSON.parse(fixture.canonicalJson);
+			await db
+				.insert(mutationReceipts)
+				.values({
+					ownerId: "alice",
+					mutationId: parsed.mutationId,
+					kind: fixture.kind as "add_expense" | "settle_up",
+					entityId: fixture.entityId,
+					payloadHash: fixture.payloadHash,
+				});
+			const original = await db.select().from(mutationReceipts);
+			const execute = (input: unknown) =>
+				fixture.kind === "add_expense"
+					? addExpenseForPrincipal(principal, input, dependencies)
+					: settleUpForPrincipal(principal, input, dependencies);
+			expect((await execute(fixture.input)).id).toBe(fixture.entityId);
+			expect(await replayMutation({ type: fixture.kind, payload: fixture.input })).toEqual({
+				status: "synced",
+				id: fixture.entityId,
+			});
+			await expect(execute({ ...fixture.input, amount: "10.00" })).rejects.toMatchObject({ code: "conflict" });
+			expect(await db.select().from(mutationReceipts)).toEqual(original);
+			expect(await db.select().from(fixture.kind === "add_expense" ? expenses : settlements)).toHaveLength(1);
+			if (fixture.kind === "add_expense") expect(await db.select().from(expenseSplits)).toHaveLength(2);
+		},
+	);
 });
 
 describe("durable mutation receipts", () => {
