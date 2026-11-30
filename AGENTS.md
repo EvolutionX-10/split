@@ -142,3 +142,8 @@ Keep each PR focused and update completed roadmap items with actual validation e
   a primary-key builder is ignored. Preserve provider/subject uniqueness and run the
   read-only identity audit before its reviewed migration; never auto-merge duplicate
   identities or treat an aggregate audit as a complete account-migration decision.
+- Native calculation modules live in `packages/ledger-swift` and `packages/ledger-kotlin`.
+  Run their own tests/builds and unchanged shared corpus after financial/date changes;
+  root Bun tests do not execute Swift/Kotlin. Preserve exact UTF-16 identity, safe integer
+  bounds and original input order. Keep build caches out of Git and native fixtures in
+  the single root JSON source. Linux/JVM builds do not establish mobile/device support.

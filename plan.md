@@ -580,3 +580,28 @@ Live Google/mail/staging configuration is still pending; the user will add it. T
 constraint migration is supplied for reviewed rollout and has only been applied to
 disposable test databases. No new login method, live schema change, identity repair,
 candidate deployment, native client or monorepo move is part of this step.
+
+### Swift and Kotlin calculation cores — 1 December 2026
+
+- [x] Implement pure [Swift Package and Kotlin/JVM libraries](packages/README.md) for
+      local INR allocation and instant/report dates, using checked integer arithmetic.
+- [x] Consume the same unchanged 25 literal JSON vectors as TypeScript; preserve
+      UTF-16 identity/equality, deterministic remainders, zero shares and input order.
+- [x] Cover 100/101 participants, strict amount shapes, maximum products, aggregate
+      safe-integer limits, conservation/permutations, Gregorian dates, millisecond
+      precision, UTC year bounds and historical Kolkata offsets.
+- [x] Build with an official digest-pinned Swift 6.2.1 toolchain and a checksummed
+      Gradle 8.14.3 wrapper/Kotlin 2.2.21, locked dependencies and strict verification.
+      Add separate native-library CI jobs alongside website/authentication checks.
+
+Validation: **15 Swift XCTest methods** (including all 25 shared vectors), **39 Kotlin
+JUnit tests** (including those same vectors), and **257 website tests passed**.
+Swift release build, Kotlin library JAR, JVM 17 class-file target, root frozen install,
+TypeScript, contract check, production web build and public browser smoke passed. See
+[native ledger evidence](docs/audit/2026-12-01/native-ledger-report.json).
+
+This completes the local calculation portion of N0 only. Swift validation is Linux
+x86_64; Kotlin validation is JVM with Java 17 bytecode. It does not establish Xcode/iOS
+SDK, Android/ART, signing, UI, storage, authentication or physical-device performance.
+The website and authority are unchanged. Staging credentials/configuration remain
+pending; API/identity and native application delivery gates are still open.

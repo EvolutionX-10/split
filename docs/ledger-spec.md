@@ -1,10 +1,10 @@
 # Portable ledger rules, version 1
 
 This specification and [`fixtures/ledger-v1.json`](../fixtures/ledger-v1.json) establish
-language-neutral examples for the current financial rules. The existing TypeScript
-calculator is unchanged. Future Swift and Kotlin implementations should consume the
-same JSON file; no native implementation, build, performance result, or completed
-public API is claimed by this step. See the [native plan](native-apps-plan.md).
+language-neutral examples for the current financial rules. The TypeScript calculator
+and the [Swift/Kotlin libraries](../packages/README.md) consume the same JSON file.
+The native modules provide local calculation/date behavior; mobile UI, a completed
+public API and device performance remain separate work. See the [native plan](native-apps-plan.md).
 
 ## Portable values
 
@@ -27,7 +27,8 @@ public API is claimed by this step. See the [native plan](native-apps-plan.md).
 Swift should use checked `Int64` operations, and Kotlin checked `Long` operations, within
 these bounds. TypeScript uses checked safe integers. A percentage product is at most
 9,999,999,999 × 10,000 = 99,999,999,990,000, below both the JavaScript safe-integer limit
-and the signed 64-bit limit. Detect overflow when aggregating larger ledgers; do not
+and the signed 64-bit limit. Public aggregate helpers also enforce the backend's signed
+safe-integer bound, ±9,007,199,254,740,991. Detect overflow when aggregating larger ledgers; do not
 convert an unsafe result into a rounded amount. This file specifies individual split
 allocation, not unbounded aggregate storage or a native-language numeric library.
 
@@ -112,7 +113,9 @@ Run `bun test tests/ledger-spec.test.ts` without a database. The Bun consumer tr
 portable minor units/basis points into the existing calculator's decimal-text inputs,
 then compares actual allocations and date normalization against the JSON constants.
 It neither changes that algorithm nor treats the adapter as the source of expectations.
-Future Swift/Kotlin consumers should load this exact file and compare the same ordered
-results. Additional vectors should retain existing IDs/results; a deliberate rule
+The Swift/Kotlin consumers load this exact file and compare the same ordered results.
+Their typed cores enforce strict required split values; they do not relax the existing
+web calculator's legacy payload/receipt normalization. Additional vectors should retain
+existing IDs/results; a deliberate rule
 change needs a reviewed new specification/fixture version and an old-client/queue
 compatibility decision before deployment.
