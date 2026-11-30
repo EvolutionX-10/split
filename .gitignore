@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+/experiments/auth-proof/node_modules/
+/experiments/auth-proof/artifacts/
 /.pnp
 .pnp.*
 .yarn/*

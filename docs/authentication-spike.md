@@ -7,6 +7,11 @@ authority was installed or selected; no authentication runtime, schema, session,
 production configuration, or account was changed. External login, email delivery,
 native builds, and device passkeys were not exercised.
 
+The subsequent [executable local proof](authentication-proof-results.md) now records
+tested candidate results in an isolated package. The sections below retain the original
+source-review findings and proposed matrix; their “not run” labels describe that earlier
+research snapshot. A0 still requires the external/native acceptance gates.
+
 ## What the current installation establishes
 
 Read-only inspection found `next-auth@5.0.0-beta.31`, `@auth/core@0.41.2`, and

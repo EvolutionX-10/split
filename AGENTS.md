@@ -133,3 +133,8 @@ Keep each PR focused and update completed roadmap items with actual validation e
   `bun run check:contracts` after contract changes and consume `fixtures/ledger-v1.json`
   in future native ports. Keep frozen legacy receipt examples and replay normalization
   compatible; never re-encode an old intent or replace its ID to evade a conflict.
+- `experiments/auth-proof` is unshipped, with its own lockfile, dependencies and type
+  check. Never import its test helpers, automatic migrations or fixture policies into
+  `src`. Use only explicit `AUTH_PROOF_DATABASE_URL` loopback test connections; retain
+  the URI-override guard, generated-schema isolation and secret-free reports. Its local
+  browser/protocol results do not establish Google/mail/native-device acceptance.

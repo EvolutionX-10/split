@@ -382,6 +382,12 @@ retain their original normalization. No public native HTTP/token endpoint is ena
 Auth.js constraints, candidate authority proof, migration preflight, and remaining
 real-provider/domain/device checks. A0/N0 are still partially complete.
 
+The separate [executable authority proof](experiments/auth-proof/README.md) now tests
+passwords, recovery, virtual-browser passkeys and native OAuth protocol requirements
+with pinned Better Auth packages and disposable Postgres. Its
+[35-check results](docs/authentication-proof-results.md) keep staging/device gaps
+explicit. It does not change the website's Google-only login or root dependencies.
+
 ## License
 
 MIT

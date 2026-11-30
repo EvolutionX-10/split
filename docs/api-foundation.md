@@ -125,7 +125,8 @@ schema drift checks and signed-in production-browser expense/payment/offline smo
 flows. No database migration, financial repair, provider configuration or production
 data access is part of this change.
 
-Next, implement the isolated authority proof described in `authentication-spike.md`.
-A0 remains open until actual identity, recovery, token, migration and native-flow
-evidence passes. Keep the mechanical monorepo move and public native API in their
-own reviewable changes after those boundaries stabilize.
+The subsequent [isolated authority proof](authentication-proof-results.md) exercises
+the first local password/passkey/OAuth candidate checks. Next, validate the remaining
+owned-staging, real-provider, migration/recovery and native-flow gates before A0 closes.
+Keep the mechanical monorepo move and public native API in their own reviewable changes
+after those boundaries stabilize.
