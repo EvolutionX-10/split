@@ -27,6 +27,18 @@ Read `README.md`, `package.json`, and the relevant sections of `plan.md` before 
 The roadmap describes future work; it does not authorize implementing every item at once.
 Keep each PR focused and update completed roadmap items with actual validation evidence.
 
+- Use the current phased execution roadmap at the top of `plan.md` for new work;
+  dated audits and the original PR sequence are historical context. Verify checkout
+  freshness against remote progress before reporting missing features.
+- Work one bounded task at a time and record its task ID, dependencies, revision/PR,
+  validation, blockers and next step. Implemented, validated and deployed are distinct.
+- Subagents may research or implement independent lanes in parallel. Give them explicit
+  ownership; serialize shared schema/contract/fixture edits and verify integration.
+- Preserve the native platform direction: Swift/SwiftUI with iOS 27 Liquid Glass and
+  Kotlin/Compose with Android 17 and Material 3 Expressive. Recheck stable SDK/library
+  guidance at implementation time; choose minimum supported OS versions separately.
+  Measure performance and accessibility on devices before claiming native readiness.
+
 ## Setup and commands
 
 - Bun is the intended package manager; preserve `bun.lock` and use `bun install --frozen-lockfile`.
@@ -102,6 +114,11 @@ Keep each PR focused and update completed roadmap items with actual validation e
 - Measure before adding animation libraries, workers, virtualization, or manual memoization.
 
 ## Validation and PRs
+
+- Every change must be delivered through a pull request for the user to review and
+  merge. After opening or updating the requested PR, stop and wait for the user to
+  confirm review/merge and explicitly tell you to continue with the next work packet.
+  Do not merge PRs or begin the next phase autonomously.
 
 - Run checks appropriate to the change. For runtime changes, run type checking and a
   production build, plus targeted regression coverage for affected behavior.

@@ -1,11 +1,233 @@
-# Split website improvement plan
+# Split product delivery plan
 
 Research and baseline: **23 November 2026 (Asia/Kolkata)**. Audited revision:
 `8b5001db38a57301a3bc9ec8554e2d539e11b20a` (`origin/main`).
 
 Planning PR #1 added the roadmap, contributor instructions, and baseline evidence.
-Progress is recorded below; other implementation tasks remain open. The goal is a responsive expense workspace
-with trustworthy balances, quick local feedback, useful everyday features, and reliable sync.
+The current execution roadmap below supersedes the original suggested sequence in section 7.
+Dated progress and audit findings remain as evidence, not a list of work to repeat.
+The product spans responsive Next.js web, native Swift/SwiftUI iOS, and native
+Kotlin/Jetpack Compose Android, with one account and authoritative ledger.
+
+## Current execution roadmap — 1 December 2026
+
+Reconciled against `origin/main` at `1719b5b`, including PRs #5–#12. Implementation
+in the repository does not establish deployment or production migration status.
+The website is already responsive; further design work improves its character and
+interaction quality. Native calculation libraries exist; native applications do not.
+
+### Starting position
+
+| Area                  | Verified repository progress                                                                        | Remaining boundary                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Ledger integrity      | P0-A–F, P1-A and P1-C implemented; transactional receipts and owned queues                          | Production audit/migration rollout still needs environment-specific evidence             |
+| Responsive web        | PR #5 implemented responsive public/workspace layouts, dialogs, zoom and accessibility improvements | Visual refinement, manual assistive-technology and physical-device checks                |
+| Analytics and history | PR #6 implemented P1-B/D; PR #8 added paginated expense search/filter/sort                          | Cross-group search, drafts, editing/history, export and broader performance measurements |
+| Backend foundation    | PR #9 extracted services, draft v1 commands, receipt compatibility and 25 portable vectors          | Authorized public HTTP/OpenAPI, native identity adapter and generated clients            |
+| Authentication        | PR #10 recorded 35 isolated proof checks; PR #11 added identity readiness audit/constraint          | Real provider/mail/staging/native acceptance; passwords/passkeys are unshipped           |
+| Native calculations   | PR #12 added Swift/Kotlin libraries and shared fixture consumers                                    | Xcode/iOS and Android application builds, UI, persistence, auth and device evidence      |
+
+Latest recorded shipping suite: **257 tests**. Counts and earlier browser/native
+results are historical evidence; each implementation PR records its own fresh checks.
+Better Auth remains a candidate, not a selected production authority.
+
+### Working rules and parallel work
+
+- Choose one bounded unchecked task below per implementation PR. Start from a clean,
+  current checkout; inspect remote progress before claiming something is missing.
+- Use status **pending → active → implemented → validated**; record **blocked** with
+  the exact missing input. Deployment is a separate recorded outcome. A phase closes
+  only when its acceptance gate has evidence; scaffolded folders do not close it.
+- Every handoff records task ID, revision/PR, dependencies, checks/results, limitations,
+  and the next actionable task here. Preserve dated evidence and link detailed reports.
+- Subagents are welcome for independent platform work, internet research, accessibility,
+  performance measurement and review. Assign explicit ownership; avoid concurrent edits
+  to shared contracts/schema/fixtures. Integrate and verify their work before completion.
+- Parallel lanes: **1A design and 1B identity research/staging preparation**; later,
+  **iOS and Android client work** after shared contracts stabilize. Web feature work
+  can continue independently when it does not alter an unsettled auth/sync contract.
+- Recheck primary platform/library documentation at implementation time, pin stable
+  versions, and distinguish OS target, minimum supported OS, and experimental APIs.
+  Skills guide choices; project requirements and measured results determine adoption.
+
+### Phase 1 — Design direction, measurements and identity readiness
+
+Status: **pending**. Start here; lanes 1A and 1B may run in parallel.
+
+- [ ] **1A.1:** Review the current landing, dashboard, group, expense and security flows.
+      Explore two concrete visual directions using representative mobile/desktop screens,
+      then record a chosen direction and rationale. A shared-expense notebook with
+      receipt details is a candidate, not a predetermined redesign.
+- [ ] **1A.2:** Review [UI UX Pro Max](https://uupm.cc/) and its
+      [skill source](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), alongside
+      Apple HIG and Material guidance. Record the reviewed revision and useful rules;
+      use relevant Next.js/SwiftUI/Compose guidance without copying a generic template.
+- [ ] **1A.3:** Specify typography, semantic color/amount tokens, iconography, group
+      identity, density, motion and empty/error/pending states. Make amounts and actions
+      easy to scan; use concise product copy. Share brand assets, preserve native controls.
+- [ ] **1A.4:** Capture current bundle/request sizes and repeatable route/input/scroll
+      traces with fixtures and hardware/throttle settings. Set numeric regression budgets
+      before redesign implementation; distinguish lab measurements from field data.
+- [ ] **1B.1:** Inventory staging configuration by names/readiness only using the
+      [staging runbook](docs/auth-staging-runbook.md): dedicated database, stable HTTPS
+      origin/RP, Google callbacks/test users, real sender, and future app identities.
+      Available Google env variables establish presence only, not a successful login.
+- [ ] **1B.2:** Run authorized read-only identity/ledger preflights on the intended
+      staging dataset; record migration/backup/rollback requirements and unresolved
+      identity collisions without automatic merges or production repairs.
+- [ ] **1B.3:** Prepare macOS/Xcode and Android SDK/CI access, intended test devices,
+      bundle/package identities and signing/domain association requirements. Minimal
+      native auth harnesses are allowed before full app scaffolding to avoid an A0/N0
+      dependency cycle. Record unavailable inputs; continue independent design work.
+
+Gate: versioned design brief and baseline evidence, configuration readiness matrix,
+and explicit authority/domain decisions still to prove. External setup gaps block only
+the tasks that need them. Do not replace the current Google login in this phase.
+
+### Phase 2 — Prove and integrate one account authority
+
+Status: **pending**; continues A0, then A1–A3. Depends on lane 1B.
+
+- [ ] **2.1:** Build a separate reviewed staging integration from maintained authority
+      libraries. Keep disposable `experiments/auth-proof` isolated; do not deploy its
+      fixture helpers or relax its database guards. Select the authority via an ADR
+      after real Google, email, recovery, token/revocation and migration evidence.
+- [ ] **2.2:** Prove Google → optional password → passkey on unchanged internal IDs,
+      preserving actual old queued requests and receipt semantics through migration,
+      failed cutover and rollback. Test collisions, expiry and concurrent linking.
+- [ ] **2.3:** Prove native system-browser S256 PKCE, callbacks and app/domain associations
+      with minimal signed harnesses. Separately prove direct AuthenticationServices and
+      Credential Manager passkeys to API tokens, or explicitly record the temporary
+      system-browser path and keep direct passkeys open for phase 5 acceptance.
+- [ ] **2.4:** Deliver account/session adapters, optional password lifecycle, then web
+      passkey lifecycle in separate PRs. Include recent reauthentication, named methods,
+      recovery, last-method protection, session controls and durable abuse limits.
+      Real mail failure/retry and cross-account outbox isolation must be exercised.
+
+Gate: A0 decision and reviewed migration/rollback, then evidence per A1/A2/A3 increment.
+Current Google access stays available until replacement paths pass. Desktop virtual
+passkeys do not establish Safari, native, cross-device or lost-device recovery support.
+
+### Phase 3 — Web design implementation and everyday features
+
+Status: **pending**. Design tasks depend on 1A; ordinary web work need not wait for
+phase 2. Security screens consume phase 2 interfaces when ready.
+
+- [ ] **3.1:** Implement the chosen design in bounded PRs: tokens/components, public
+      pages, then workspace/group/forms. Preserve the working responsive shell, keyboard
+      focus, drafts, accessible tables, reduced motion and financial behavior.
+- [ ] **3.2:** Add owned reload-restorable drafts, recent categories and duplicate-to-draft.
+      A duplicate never writes a new expense without confirmation.
+- [ ] **3.3:** Add period/group CSV export matching ledger totals, with membership checks
+      and spreadsheet-formula protection. This can proceed independently of drafts.
+- [ ] **3.4:** Specify revisions/conflicts and audit events before expense edit/delete/undo.
+      Implement server rules and then UI; preserve history and explicitly resolve offline
+      conflicts. Coordinate these contracts with phases 4 and 6 before adding native edits.
+- [ ] **3.5:** Extend activity/cross-group search only after bounded authorized queries
+      exist. Keep loaded-page-only offline search disclosed until scoped snapshots ship.
+
+Gate per increment: targeted tests, typecheck/build, production browser and accessibility
+checks at representative widths/zoom, plus before/after performance and screenshots.
+Existing responsive, analytics and search work is regression coverage, not new scope.
+
+### Phase 4 — Native API and repository boundaries
+
+Status: **partial foundation** from PRs #9/#12; continues N0–N2. Contract design can
+start now; authenticated API acceptance depends on phase 2 authority/token decisions.
+
+- [ ] **4.1:** Publish authorized bounded group/history reads, financial commands and
+      mutation status through HTTP/OpenAPI. Verify principals, membership, token kinds,
+      conflicting credentials and errors; preserve old web receipts and payloads.
+- [ ] **4.2:** Prove generated Swift/Kotlin clients against a real staging API, including
+      invalid/expired credentials, Unicode/money/date cases and existing-user mapping.
+- [ ] **4.3:** Move to the proposed monorepo layout as an isolated mechanical PR once
+      identity integration and contracts are stable. Verify Vercel root, auth callbacks,
+      service-worker scope, CI paths and existing queues. Coordinate before shared-path
+      edits; the folder move is not a prerequisite for API research or auth harnesses.
+- [ ] **4.4:** Pin mobile toolchains and record iOS/Android deployment/minimum versions,
+      dependency policy, accessibility expectations and supported old-client cohort.
+
+Gate: authorized API plus generated-client evidence, compatible old requests, and a
+working web deployment configuration after the move. N0 is not complete just because
+Swift/Linux and Kotlin/JVM calculations pass.
+
+### Phase 5 — Native iOS and Android vertical slices
+
+Status: **pending**, N3 and native A4 integration. iOS and Android can run in parallel
+after phase 4 boundaries stabilize, using the phase 1 visual brief.
+
+- [ ] **5.iOS:** Build a real Swift/SwiftUI app for the **iOS 27 design target**, using
+      current stable Apple SDKs/libraries, native navigation, Dynamic Type, VoiceOver,
+      AuthenticationServices and Keychain. Adopt system Liquid Glass controls and
+      selective materials while preserving readable financial content and reduced
+      transparency/motion behavior. Decide minimum OS separately with fallbacks.
+- [ ] **5.Android:** Build a real Kotlin/Jetpack Compose app targeting **Android 17**,
+      with Material 3 Expressive, adaptive layouts, edge-to-edge/insets, predictive Back,
+      font scaling, TalkBack, Credential Manager and secure token storage. Recheck the
+      current stable SDK/Compose APIs and keep experimental opt-ins explicit.
+- [ ] **5.shared:** On each device: sign in → group/history → exact local split preview
+      → expense/payment → server acknowledgement → matching web/native balances.
+      Test refresh/revocation and account switches. Close direct native passkey lifecycle
+      gaps from 2.3 with device evidence; do not treat a browser ceremony as native proof.
+
+Gate: Xcode/iOS and Android SDK builds and real-device workflow evidence, plus measured
+startup, input, scrolling, memory and network behavior. Shared fixtures pass in all three
+languages. A native language or Liquid Glass appearance is not performance evidence.
+
+### Phase 6 — Durable sync and complete offline data
+
+Status: **pending**, N4. Protocol/schema work may start alongside phase 5 once phase 4
+is stable; production client adoption follows the device slices.
+
+- [ ] **6.1:** Specify revisions, authorized snapshots/change feeds, cursor reset,
+      tombstones, membership removal and pending projections. Reconcile acknowledged
+      writes exactly once; agree conflict semantics with 3.4 before implementing edits.
+- [ ] **6.2:** Implement protected account-scoped snapshots and durable native outboxes
+      (SwiftData/Core Data behind repositories; Room on Android). Persist intent before
+      sending; keep owner/request IDs through crashes, retries and upgrades.
+- [ ] **6.3:** Add scoped web offline snapshots and useful offline history on the same
+      protocol. Retain public-only worker caching; never restore URL-keyed private pages.
+- [ ] **6.4:** Exercise process death/reload during replay, lost responses, two devices,
+      account changes, revoked membership, recovery, storage failure and app/SW upgrades.
+      Display pending/confirmed state and last-sync time without inventing success.
+
+Gate: full offline/account-switch acceptance matrix on web and physical phones;
+no duplicate ledger writes, cross-account data or silently discarded pending changes.
+
+### Phase 7 — Cross-platform beta and release readiness
+
+Status: **pending**, N5–N6/A4. Depends on phases 2, 4–6 and the declared phase 3 MVP.
+
+- [ ] **7.1:** Publish a feature-parity matrix: groups/invites/deep links, expense/payment,
+      search, analytics, pending review and recovery; explicitly declare any deferred work.
+- [ ] **7.2:** Complete account deletion/retention/tombstones, privacy/export, store-required
+      login options (including Sign in with Apple assessment), reviewer access, support
+      and current store-policy review. Preserve others' shared financial history.
+- [ ] **7.3:** Verify migrations, backup/restore and rollback against old clients; measure
+      API/SQL and client performance together. Record accessibility/manual screen-reader,
+      real iOS/Android PWA, device keyboard, large-text, offline and network-loss outcomes.
+- [ ] **7.4:** Produce signed TestFlight/Play test-track builds, collect beta results,
+      resolve release blockers and prepare rollout/monitoring. Record production rollout
+      separately; planning or PR approval alone does not deploy or publish stores.
+
+Gate: documented beta acceptance, numeric performance-budget results, supported-client
+compatibility, operational rollback and platform-specific signing/review evidence.
+
+### Phase 8 — Expand from measured usage
+
+Status: **deferred until core beta**. Reassess P2/P3 in section 6: group administration,
+simpler settlements, recurring drafts, richer activity, themes/onboarding, multiple
+payers/itemization, attachments/OCR and multi-currency. Prioritize concrete user needs;
+ship each with its schema/auth/sync/performance dependencies instead of promising every
+feature in the initial launch.
+
+### Next work packet
+
+Begin **1A.1–1A.4** (design exploration and performance baseline), with **1B.1**
+(configuration readiness inventory) in parallel. Produce reviewable representative
+screens and an evidence-backed brief before a broad UI rewrite. If staging is incomplete,
+record only the missing configuration and continue the design lane. This roadmap update
+itself changes documentation only; it does not complete any unchecked phase task.
 
 ## Implementation progress
 
@@ -420,9 +642,12 @@ the first responsive shell can proceed alongside isolated correctness fixes.
 | P3       | Receipts and optional OCR                                                  | Authorized object storage, limits, privacy/deletion policy             | L      | Attachments are access-controlled; OCR is an editable suggestion and never silently changes an amount.                                                   |
 | P3       | Multi-currency groups                                                      | Currency schema, exponents, rate provenance, rounding/migration policy | L      | No mixed-currency sum without explicit conversion; historical rates and originals remain inspectable.                                                    |
 
-## 7. Suggested PR sequence and validation gates
+## 7. Original PR sequence and continuing validation gates
 
-1. **This PR — plan and contributor guide.** Preserve the baseline screenshots/report,
+The sequence below is retained as historical context. Use the current execution
+roadmap above to choose new work; the validation gates still apply.
+
+1. **Planning PR — plan and contributor guide.** Preserve the baseline screenshots/report,
    research links, test limitations, and Git identity requirements. No runtime changes.
 2. **Action authorization and validation.** P0-A/B/F; add a test runner and isolated
    integration fixtures with outsider, participant, and invalid-request cases.

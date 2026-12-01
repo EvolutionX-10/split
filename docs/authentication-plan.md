@@ -4,6 +4,11 @@ Proposal researched **30 November 2026 (Asia/Kolkata)**. This document adds no l
 method, migration, identity-service dependency, or production credential. It complements
 the [native applications plan](native-apps-plan.md).
 
+Use the [current phased roadmap](../plan.md#current-execution-roadmap--1-december-2026)
+for execution order. A0–A4 below remain authentication acceptance identifiers; minimal
+signed native auth harnesses may prove A0 callbacks/associations before full app delivery.
+Web passkey acceptance and direct native passkey/token acceptance remain distinct gates.
+
 ## Recommendation
 
 Keep Google, let existing users optionally add a password, and make passkeys the
