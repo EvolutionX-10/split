@@ -5,6 +5,28 @@ work; it does not create native projects, move the web app, select an identity v
 or configure app-store distribution. The [authentication plan](authentication-plan.md)
 owns Google, password, passkey, account-linking, and session decisions.
 
+## Current execution order and platform design targets
+
+The [current phased roadmap](../plan.md#current-execution-roadmap--1-december-2026)
+is the execution entry point; N0–N6 below remain architectural acceptance identifiers.
+As clarified on **1 December 2026**, use iOS 27 as the design target with Swift/SwiftUI,
+current stable Apple libraries and system Liquid Glass controls/materials. Android uses
+Kotlin/Jetpack Compose targeting Android 17, Material 3 Expressive and adaptive layouts.
+Minimum OS support is a separate decision, with availability checks and accessible
+fallbacks. Record exact stable SDK/toolchain versions when implementation begins.
+
+Use [Apple's Liquid Glass guidance](https://developer.apple.com/documentation/technologyoverviews/liquid-glass),
+[Android 17 guidance](https://developer.android.com/about/versions/17) and
+[Compose Material 3 guidance](https://developer.android.com/develop/ui/compose/designsystems/material3).
+Share brand identity and financial behavior while using each platform's navigation,
+controls, text sizing and assistive technology. Measure blur/material, animation and
+list costs on devices; record startup, input, scrolling, memory and network results.
+
+Minimal signed authentication harnesses may precede full native apps to prove A0
+callbacks/domain associations and the native passkey/token path. They do not close
+N3 or imply a shipping native app. iOS and Android implementation may proceed in
+parallel after identity/API contracts stabilize, with shared-contract edits coordinated.
+
 ## Recommendation and feasibility
 
 Yes: keep **Next.js for web, Swift/SwiftUI for iOS, and Kotlin/Jetpack Compose for

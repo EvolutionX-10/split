@@ -4,6 +4,10 @@ A responsive progressive web app for splitting expenses with friends. Built with
 
 ![Split App](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript) ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38bdf8?style=flat-square&logo=tailwindcss) ![PWA](https://img.shields.io/badge/PWA-offline--ready-6366f1?style=flat-square)
 
+The [phased product roadmap](plan.md#current-execution-roadmap--1-december-2026)
+tracks completed work and the next steps for design polish, unified authentication,
+native SwiftUI/Compose apps, offline sync and release validation.
+
 ## Features
 
 **Responsive workspace**
