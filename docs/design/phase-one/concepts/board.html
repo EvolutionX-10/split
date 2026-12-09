@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Goa weekend · Split</title>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			html {
+				color-scheme: dark;
+			}
+			body {
+				margin: 0;
+				background: #102424;
+				color: #eff6ec;
+				font:
+					16px/1.5 system-ui,
+					sans-serif;
+			}
+			.wrap {
+				max-width: 1240px;
+				margin: auto;
+				padding: 0 clamp(18px, 5vw, 68px) 38px;
+			}
+			header {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				height: 75px;
+				border-bottom: 1px solid #49635c;
+			}
+			header strong {
+				font-size: 26px;
+				letter-spacing: -0.07em;
+			}
+			.glyph {
+				display: inline-block;
+				background: repeating-linear-gradient(110deg, #f6ba6e 0 5px, transparent 5px 9px);
+				height: 25px;
+				width: 32px;
+			}
+			header small {
+				margin-left: auto;
+				color: #c0d3c7;
+			}
+			h1 {
+				font:
+					800 clamp(38px, 7vw, 85px)/1.02 system-ui,
+					sans-serif;
+				letter-spacing: -0.07em;
+				margin: 9px 0;
+			}
+			.hero {
+				padding: 36px 0;
+			}
+			.mono,
+			time,
+			.amount,
+			dd {
+				font-family: ui-monospace, monospace;
+			}
+			.mono,
+			time {
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				font-size: 13px;
+				color: #b4d1c2;
+			}
+			p {
+				margin: 0;
+			}
+			.summary {
+				display: grid;
+				grid-template-columns: 2fr 1fr 1fr;
+				background: #203a36;
+				border-block: 1px solid #5a756c;
+			}
+			.summary > div {
+				padding: 17px 22px;
+				border-inline-end: 1px solid #566f63;
+			}
+			.summary > div:first-child {
+				background: #ffcc80;
+				color: #26382c;
+			}
+			.summary dt {
+				font-size: 14px;
+			}
+			.summary dd {
+				font-size: clamp(19px, 3vw, 38px);
+				margin: 4px 0 0;
+				line-height: 1.2;
+				letter-spacing: -0.05em;
+			}
+			.summary > div:first-child dd {
+				font-weight: 700;
+			}
+			.line {
+				display: grid;
+				grid-template-columns: 96px minmax(0, 1fr) 96px minmax(110px, auto);
+				gap: 16px;
+				align-items: center;
+				border-bottom: 1px solid #425e53;
+				padding: 20px 0;
+			}
+			.line strong {
+				font-size: 19px;
+			}
+			.line .amount {
+				text-align: right;
+			}
+			.payer {
+				color: #cbe0d2;
+			}
+			.label {
+				font-size: 13px;
+				color: #b4d1c2;
+			}
+			h2 {
+				font-size: 24px;
+				letter-spacing: -0.04em;
+				margin: 27px 0 0;
+			}
+			.paid {
+				margin: 12px 0;
+				color: #c0d3c7;
+				font-size: 14px;
+			}
+			@media (max-width: 680px) {
+				header {
+					height: 56px;
+				}
+				.hero {
+					padding: 22px 0;
+				}
+				.summary {
+					grid-template-columns: 1fr 1fr;
+				}
+				.summary > div:first-child {
+					grid-column: 1/-1;
+				}
+				.summary > div {
+					padding: 11px 14px;
+				}
+				.summary > div:first-child dd {
+					font-size: 32px;
+				}
+				.line {
+					grid-template-columns: minmax(0, 1fr) auto;
+					gap: 1px 12px;
+					padding: 12px 0;
+				}
+				.line time {
+					grid-column: 1/-1;
+					font-size: 11px;
+				}
+				.line strong {
+					font-size: 16px;
+				}
+				.line .amount {
+					grid-row: 2;
+					grid-column: 2;
+				}
+				.line .payer {
+					font-size: 13px;
+				}
+				.label {
+					display: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="wrap">
+			<header><span class="glyph" aria-hidden="true"></span><strong>Split</strong><small>Group overview</small></header>
+			<main>
+				<section class="hero">
+					<div class="mono">Goa / 06–08 Dec</div>
+					<h1>The Goa weekend</h1>
+					<p>You, Priya, Meera &amp; Arjun</p>
+				</section>
+				<dl class="summary">
+					<div>
+						<dt>Owed to you</dt>
+						<dd>₹3,140.00</dd>
+					</div>
+					<div>
+						<dt>Trip total</dt>
+						<dd>₹7,280.00</dd>
+					</div>
+					<div>
+						<dt>Your share</dt>
+						<dd>₹1,820.00</dd>
+					</div>
+				</dl>
+				<p class="paid">You paid ₹4,960.00. All three expenses are split equally.</p>
+				<section>
+					<h2>Expenses</h2>
+					<div class="line label" aria-hidden="true">
+						<span>Date</span><span>Expense</span><span>Paid by</span><span class="amount">Amount</span>
+					</div>
+					<div class="line">
+						<time datetime="2026-12-07">07 Dec</time><strong>Dinner by the beach</strong><span class="payer">Priya</span
+						><span class="amount">₹1,520.00</span>
+					</div>
+					<div class="line">
+						<time datetime="2026-12-06">06 Dec</time><strong>Taxi from the station</strong
+						><span class="payer">Arjun</span><span class="amount">₹800.00</span>
+					</div>
+					<div class="line">
+						<time datetime="2026-12-06">06 Dec</time><strong>Rooms at the guesthouse</strong
+						><span class="payer">You</span><span class="amount">₹4,960.00</span>
+					</div>
+				</section>
+			</main>
+		</div>
+	</body>
+</html>

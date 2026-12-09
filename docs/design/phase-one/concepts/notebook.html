@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Goa weekend · Split</title>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			html {
+				color-scheme: light;
+			}
+			body {
+				margin: 0;
+				background: #f4f1e7;
+				color: #183a30;
+				font:
+					16px/1.5 system-ui,
+					sans-serif;
+			}
+			header,
+			main {
+				max-width: 1120px;
+				margin: auto;
+				padding-inline: clamp(18px, 5vw, 72px);
+			}
+			header {
+				height: 76px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				border-bottom: 1px solid #b4baab;
+			}
+			header strong {
+				font:
+					bold italic 32px Georgia,
+					serif;
+			}
+			header span,
+			.meta,
+			dt,
+			.day {
+				font:
+					600 12px/1.5 ui-monospace,
+					monospace;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+			.top {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				align-items: center;
+				padding: 46px 0 30px;
+				gap: 20px;
+			}
+			h1 {
+				font:
+					normal clamp(44px, 7vw, 84px)/1 Georgia,
+					serif;
+				margin: 0.14em 0;
+				letter-spacing: -0.06em;
+			}
+			.emblem {
+				border: 2px solid #315f4a;
+				border-radius: 50%;
+				padding: 18px;
+				color: #315f4a;
+				transform: rotate(-9deg);
+				font:
+					italic 28px Georgia,
+					serif;
+				outline: 1px dashed #315f4a;
+				outline-offset: 4px;
+			}
+			.layout {
+				display: grid;
+				grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
+				gap: clamp(18px, 4vw, 54px);
+			}
+			h2 {
+				font:
+					normal 32px/1.15 Georgia,
+					serif;
+				margin: 0;
+			}
+			.ledger {
+				border-top: 3px double #536a56;
+				padding: 20px 0;
+			}
+			.row {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				gap: 16px;
+				align-items: center;
+				padding: 17px 0;
+				border-bottom: 1px solid #c0c5b6;
+			}
+			.row strong {
+				display: block;
+			}
+			.row small {
+				color: #465e50;
+			}
+			.money {
+				font-variant-numeric: tabular-nums;
+				white-space: nowrap;
+			}
+			.day {
+				display: block;
+				color: #4f6053;
+				margin: 20px 0 0;
+			}
+			.note {
+				align-self: start;
+				background: #fffcf1;
+				padding: 26px;
+				border: 1px solid #b5b7a5;
+				border-top: 5px solid #b94829;
+				box-shadow: 4px 5px 0 #e1dfd0;
+			}
+			.note h2 {
+				font-size: 27px;
+			}
+			.total {
+				font:
+					normal clamp(38px, 5vw, 60px)/1.2 Georgia,
+					serif;
+				letter-spacing: -0.04em;
+				margin: 12px 0 0;
+			}
+			.note p {
+				margin: 0;
+			}
+			.note dl {
+				border-top: 1px dashed #a6a895;
+				margin: 22px 0 0;
+				padding-top: 10px;
+			}
+			.note dl div {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				padding: 5px 0;
+				gap: 12px;
+			}
+			.note dt {
+				letter-spacing: 0;
+				text-transform: none;
+				font: inherit;
+			}
+			.note dd {
+				margin: 0;
+				font-variant-numeric: tabular-nums;
+			}
+			.meta {
+				color: #76503a;
+			}
+			.intro {
+				margin: 0;
+			}
+			.end {
+				font:
+					italic 16px Georgia,
+					serif;
+				color: #516252;
+				margin-top: 20px;
+			}
+			@media (max-width: 650px) {
+				header {
+					height: 57px;
+				}
+				.top {
+					padding: 26px 0 22px;
+				}
+				.emblem {
+					font-size: 19px;
+					padding: 10px;
+				}
+				.layout {
+					grid-template-columns: 1fr;
+				}
+				.note {
+					grid-row: 1;
+					padding: 18px;
+				}
+				.note dl {
+					margin-top: 14px;
+				}
+				.ledger {
+					padding-top: 14px;
+				}
+				.row {
+					padding: 12px 0;
+				}
+				.end {
+					margin-bottom: 30px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header><strong>Split</strong><span>Group notebook</span></header>
+		<main>
+			<section class="top" aria-label="Group">
+				<div>
+					<span class="meta">6–8 December · Goa</span>
+					<h1>The Goa weekend</h1>
+					<p class="intro">You, Priya, Meera &amp; Arjun</p>
+				</div>
+				<span class="emblem" aria-hidden="true">Goa</span>
+			</section>
+			<div class="layout">
+				<section class="ledger">
+					<h2>Trip ledger</h2>
+					<span class="day">7 December</span>
+					<div class="row">
+						<div><strong>Dinner by the beach</strong><small>Priya paid · Four equal shares</small></div>
+						<b class="money">₹1,520.00</b>
+					</div>
+					<span class="day">6 December</span>
+					<div class="row">
+						<div><strong>Taxi from the station</strong><small>Arjun paid · Four equal shares</small></div>
+						<b class="money">₹800.00</b>
+					</div>
+					<div class="row">
+						<div><strong>Rooms at the guesthouse</strong><small>You paid · Four equal shares</small></div>
+						<b class="money">₹4,960.00</b>
+					</div>
+					<p class="end">Three expenses shared equally.</p>
+				</section>
+				<aside class="note">
+					<span class="meta">Your balance</span>
+					<p class="total">₹3,140.00</p>
+					<p>Owed to you</p>
+					<dl>
+						<div>
+							<dt>Trip total</dt>
+							<dd>₹7,280.00</dd>
+						</div>
+						<div>
+							<dt>Your share</dt>
+							<dd>₹1,820.00</dd>
+						</div>
+						<div>
+							<dt>You paid</dt>
+							<dd>₹4,960.00</dd>
+						</div>
+					</dl>
+				</aside>
+			</div>
+		</main>
+	</body>
+</html>

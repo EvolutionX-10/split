@@ -52,23 +52,23 @@ Better Auth remains a candidate, not a selected production authority.
 
 ### Phase 1 — Design direction, measurements and identity readiness
 
-Status: **pending**. Start here; lanes 1A and 1B may run in parallel.
+Status: **active**. The [design brief](docs/design/phase-one/README.md) records the first design review against `c4576a5`.
 
-- [ ] **1A.1:** Review the current landing, dashboard, group, expense and security flows.
+- [x] **1A.1:** Review the current landing, dashboard, group, expense and security flows.
       Explore two concrete visual directions using representative mobile/desktop screens,
       then record a chosen direction and rationale. A shared-expense notebook with
       receipt details is a candidate, not a predetermined redesign.
-- [ ] **1A.2:** Review [UI UX Pro Max](https://uupm.cc/) and its
+- [x] **1A.2:** Review [UI UX Pro Max](https://uupm.cc/) and its
       [skill source](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), alongside
       Apple HIG and Material guidance. Record the reviewed revision and useful rules;
       use relevant Next.js/SwiftUI/Compose guidance without copying a generic template.
-- [ ] **1A.3:** Specify typography, semantic color/amount tokens, iconography, group
+- [x] **1A.3:** Specify typography, semantic color/amount tokens, iconography, group
       identity, density, motion and empty/error/pending states. Make amounts and actions
       easy to scan; use concise product copy. Share brand assets, preserve native controls.
-- [ ] **1A.4:** Capture current bundle/request sizes and repeatable route/input/scroll
+- [x] **1A.4:** Capture current bundle/request sizes and repeatable route/input/scroll
       traces with fixtures and hardware/throttle settings. Set numeric regression budgets
       before redesign implementation; distinguish lab measurements from field data.
-- [ ] **1B.1:** Inventory staging configuration by names/readiness only using the
+- [x] **1B.1:** Inventory staging configuration by names/readiness only using the
       [staging runbook](docs/auth-staging-runbook.md): dedicated database, stable HTTPS
       origin/RP, Google callbacks/test users, real sender, and future app identities.
       Available Google env variables establish presence only, not a successful login.
@@ -223,11 +223,17 @@ feature in the initial launch.
 
 ### Next work packet
 
-Begin **1A.1–1A.4** (design exploration and performance baseline), with **1B.1**
-(configuration readiness inventory) in parallel. Produce reviewable representative
-screens and an evidence-backed brief before a broad UI rewrite. If staging is incomplete,
-record only the missing configuration and continue the design lane. This roadmap update
-itself changes documentation only; it does not complete any unchecked phase task.
+Phase 1 design and inventory tasks were reviewed against `c4576a5` on 9 December.
+See the [concept comparison and brief](docs/design/phase-one/README.md),
+[performance baseline](docs/design/phase-one/performance.md) and
+[staging inventory](docs/design/phase-one/staging.md).
+
+After design review, begin **3.1** with the group header and ledger list. Compare the
+implementation against the recorded performance budgets and accessibility checks.
+Capture the group route with representative history before editing it; the current
+baseline covers landing and expense entry.
+**1B.2** needs a confirmed staging database, owner and scoped read-only connection;
+**1B.3** can proceed independently once platform identities and tooling are available.
 
 ## Implementation progress
 
