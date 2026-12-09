@@ -1,0 +1,15 @@
+# Staging authentication inventory
+
+Task 1B.1, 9 December 2026. The inventory covers the development shell at revision `c4576a5`. A presence check on the named process variables gave the results below. Deployment settings and provider consoles still need independent verification by the staging owner.
+
+| Area                | Observed                                                                          | Needed for staging acceptance                                                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Website             | `AUTH_URL`, `NEXT_PUBLIC_APP_URL` and `AUTH_SECRET` present                       | Confirm both URLs identify the intended stable HTTPS origin and use a dedicated staging secret.                                                     |
+| Google              | `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` present                                 | Verify the test project, consent audience, allowed test account and exact web callback. Complete sign-in and check the original account and ledger. |
+| Database            | `DATABASE_URL` absent from this shell                                             | Identify a dedicated staging database and schema, its owner and a read-only audit connection. Verify the target before inspecting records.          |
+| Candidate authority | Proposed `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET` absent                        | Select and integrate the staging authority. Keep the local proof on its disposable database.                                                        |
+| Passkey domains     | Ownership of the staging relying-party domain and permitted origins is unverified | Agree the stable domain and trusted origins before enrolling a credential. Record the production domain decision separately.                        |
+| Mail and recovery   | Sender, delivery transport and recovery contact unverified                        | Verify the owned sending domain, approved recipient and delivery of a staging recovery message.                                                     |
+| Native associations | Staging app identities and signing associations unverified                        | Match the iOS Team ID and bundle ID to Associated Domains and the Android package and signing certificate to Digital Asset Links. Test on devices.  |
+
+The staging owner can take 1B.2 forward once the database target, read-only role and audit scope are confirmed. For an end-to-end login check, record the deployed revision, approved test account availability and expected callback configuration, then follow the [staging runbook](../../auth-staging-runbook.md). Provider login, database audit, mail delivery and device ceremonies remain pending.
